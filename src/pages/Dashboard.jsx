@@ -9,9 +9,11 @@ export default function Dashboard() {
   const [chartData, setChartData] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const [timeRange, setTimeRange] = useState('7d'); // '7d', '30d', '365d'
+
   useEffect(() => {
     fetchDashboardData();
-  }, []);
+  }, [timeRange]);
 
   async function fetchDashboardData() {
     try {
@@ -62,18 +64,17 @@ export default function Dashboard() {
         readTimeHours: Math.round(totalReadMinutes / 60),
       });
 
-      // 3. WEEKLY CHANGES (profiles created in last 7 days)
+      // 3. WEEKLY CHANGES (profiles created in last 7 days for the Stat Cards)
       const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-      const { data: profiles } = await supabase
+      const { data: weekProfiles } = await supabase
         .from('profiles')
         .select('updated_at, role')
-        .gte('updated_at', sevenDaysAgo.toISOString())
-        .order('updated_at', { ascending: true });
+        .gte('updated_at', sevenDaysAgo.toISOString());
 
-      const weekReaders = (profiles || []).filter(p => p.role === 'reader').length;
-      const weekAuthors = (profiles || []).filter(p => p.role === 'author').length;
+      const weekReaders = (weekProfiles || []).filter(p => p.role === 'reader').length;
+      const weekAuthors = (weekProfiles || []).filter(p => p.role === 'author').length;
 
       // New books this week
       const { count: newBooksCount } = await supabase
@@ -87,8 +88,19 @@ export default function Dashboard() {
         newBooks: newBooksCount || 0,
       });
 
-      // 4. CHART DATA
-      const dailyData = processChartData(profiles || []);
+      // 4. CHART DATA based on selected time range
+      const rangeDate = new Date();
+      if (timeRange === '7d') rangeDate.setDate(rangeDate.getDate() - 7);
+      else if (timeRange === '30d') rangeDate.setDate(rangeDate.getDate() - 30);
+      else if (timeRange === '365d') rangeDate.setFullYear(rangeDate.getFullYear() - 1);
+
+      const { data: chartProfiles } = await supabase
+        .from('profiles')
+        .select('updated_at, role')
+        .gte('updated_at', rangeDate.toISOString())
+        .order('updated_at', { ascending: true });
+
+      const dailyData = processChartData(chartProfiles || [], timeRange);
       setChartData(dailyData);
 
     } catch (error) {
@@ -98,30 +110,58 @@ export default function Dashboard() {
     }
   }
 
-  // Helper to group profiles by day
-  function processChartData(profiles) {
-    const days = {};
+  // Helper to group profiles by day/month
+  function processChartData(profiles, range) {
+    const dataPoints = {};
 
-    // Initialize last 7 days with 0
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const dateStr = d.toLocaleDateString('en-US', { weekday: 'short' }); // "Mon", "Tue"
-      days[dateStr] = { name: dateStr, readers: 0, authors: 0 };
+    if (range === '7d') {
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const dateStr = d.toLocaleDateString('en-US', { weekday: 'short' });
+        dataPoints[dateStr] = { name: dateStr, readers: 0, authors: 0, sortKey: d.getTime() };
+      }
+      profiles.forEach(p => {
+        const date = new Date(p.updated_at);
+        const key = date.toLocaleDateString('en-US', { weekday: 'short' });
+        if (dataPoints[key]) {
+          if (p.role === 'reader') dataPoints[key].readers++;
+          if (p.role === 'author') dataPoints[key].authors++;
+        }
+      });
+    } else if (range === '30d') {
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const dateStr = `${d.getMonth() + 1}/${d.getDate()}`;
+        dataPoints[dateStr] = { name: dateStr, readers: 0, authors: 0, sortKey: d.getTime() };
+      }
+      profiles.forEach(p => {
+        const date = new Date(p.updated_at);
+        const key = `${date.getMonth() + 1}/${date.getDate()}`;
+        if (dataPoints[key]) {
+          if (p.role === 'reader') dataPoints[key].readers++;
+          if (p.role === 'author') dataPoints[key].authors++;
+        }
+      });
+    } else if (range === '365d') {
+      for (let i = 11; i >= 0; i--) {
+        const d = new Date();
+        d.setMonth(d.getMonth() - i);
+        const dateStr = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+        dataPoints[dateStr] = { name: dateStr, readers: 0, authors: 0, sortKey: d.getFullYear() * 100 + d.getMonth() };
+      }
+      profiles.forEach(p => {
+        const date = new Date(p.updated_at);
+        const key = date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+        if (dataPoints[key]) {
+          if (p.role === 'reader') dataPoints[key].readers++;
+          if (p.role === 'author') dataPoints[key].authors++;
+        }
+      });
     }
 
-    // Fill with real data
-    profiles.forEach(p => {
-      const date = new Date(p.updated_at);
-      const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
-
-      if (days[dayName]) {
-        if (p.role === 'reader') days[dayName].readers++;
-        if (p.role === 'author') days[dayName].authors++;
-      }
-    });
-
-    return Object.values(days);
+    return Object.values(dataPoints).sort((a, b) => a.sortKey - b.sortKey);
   }
 
   const formatWeekly = (count) => {
@@ -170,9 +210,20 @@ export default function Dashboard() {
 
         {/* Main Line Chart */}
         <div className="card" style={{ minHeight: 400, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between' }}>
-            <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-main)' }}>User Growth (Last 7 Days)</h3>
-            <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>Live Data</span>
+          <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-main)' }}>User Growth</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+              <select 
+                value={timeRange} 
+                onChange={e => setTimeRange(e.target.value)}
+                style={{ padding: '4px 8px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 12, background: 'var(--bg-main)', color: 'var(--text-main)', cursor: 'pointer' }}
+              >
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+                <option value="365d">Last Year</option>
+              </select>
+              <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>Live Data</span>
+            </div>
           </div>
 
           <div style={{ flex: 1 }}>

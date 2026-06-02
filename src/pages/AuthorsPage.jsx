@@ -3,7 +3,7 @@
 
 
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import {
     Users, User, ArrowLeft, Shield, ShieldOff,
@@ -14,6 +14,7 @@ import styles from '../assets/styles/AuthorsPage.module.css';
 
 export default function AuthorsPage() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [authors, setAuthors] = useState([]);
     const [selectedAuthor, setSelectedAuthor] = useState(null);
     const [authorBooks, setAuthorBooks] = useState([]);
@@ -59,6 +60,17 @@ export default function AuthorsPage() {
     useEffect(() => {
         fetchAuthors();
     }, []);
+
+    // Handle search navigation
+    useEffect(() => {
+        if (location.state?.selectedAuthor && authors.length > 0) {
+            const author = authors.find(a => a.id === location.state.selectedAuthor.id);
+            if (author) {
+                handleSelectAuthor(author);
+                window.history.replaceState({}, document.title);
+            }
+        }
+    }, [location.state, authors]);
 
     async function fetchAuthors() {
         try {
@@ -153,10 +165,9 @@ export default function AuthorsPage() {
 
         try {
             const { error } = await supabase
-                .rpc('toggle_author_block', {
-                    target_author_id: author.id,
-                    block_status: !isCurrentlyBlocked,
-                });
+                .from('profiles')
+                .update({ is_blocked: !isCurrentlyBlocked })
+                .eq('id', author.id);
 
             if (error) throw error;
 
@@ -962,6 +973,85 @@ export default function AuthorsPage() {
                                 )}
                             </button>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Upload Book Modal */}
+            {isUploadModalOpen && (
+                <div className={styles.modalOverlay} onClick={closeUploadModal}>
+                    <div className={styles.modalContent} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 500 }}>
+                        <button className={styles.modalCloseBtn} onClick={closeUploadModal}>
+                            <X size={20} />
+                        </button>
+                        <h2 className={styles.modalTitle}>
+                            {uploadStep === 1 ? 'Upload New Book' : 'Add First Chapter'}
+                        </h2>
+                        {uploadStep === 1 ? (
+                            <div className={styles.modalForm}>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.formLabel}>Book Title</label>
+                                    <input
+                                        type="text"
+                                        className={styles.formInput}
+                                        value={bookTitle}
+                                        onChange={e => setBookTitle(e.target.value)}
+                                        placeholder="Enter book title"
+                                    />
+                                </div>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.formLabel}>Synopsis</label>
+                                    <textarea
+                                        className={styles.formInput}
+                                        value={bookDescription}
+                                        onChange={e => setBookDescription(e.target.value)}
+                                        placeholder="Enter book synopsis"
+                                        rows={4}
+                                    />
+                                </div>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.formLabel}>Cover Image</label>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={handleCoverChange}
+                                        className={styles.formInput}
+                                    />
+                                    {bookCoverPreview && (
+                                        <img src={bookCoverPreview} alt="Preview" style={{ marginTop: 10, width: 100, height: 150, objectFit: 'cover', borderRadius: 8 }} />
+                                    )}
+                                </div>
+                                <button className={styles.submitBtn} onClick={handleCreateBook} disabled={isUploading}>
+                                    {isUploading ? 'Creating...' : 'Next Step'}
+                                </button>
+                            </div>
+                        ) : (
+                            <div className={styles.modalForm}>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.formLabel}>Chapter Title</label>
+                                    <input
+                                        type="text"
+                                        className={styles.formInput}
+                                        value={chapterTitle}
+                                        onChange={e => setChapterTitle(e.target.value)}
+                                        placeholder="e.g. Chapter 1: The Beginning"
+                                    />
+                                </div>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.formLabel}>Chapter Content</label>
+                                    <textarea
+                                        className={styles.formInput}
+                                        value={chapterContent}
+                                        onChange={e => setChapterContent(e.target.value)}
+                                        placeholder="Write your chapter here..."
+                                        rows={10}
+                                    />
+                                </div>
+                                <button className={styles.submitBtn} onClick={handleAddChapter} disabled={isUploading}>
+                                    {isUploading ? 'Adding...' : 'Add Chapter & Finish'}
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}

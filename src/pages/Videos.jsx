@@ -550,23 +550,23 @@ export default function Videos() {
           background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(5px)',
           display: 'flex', alignItems: 'center', justifyContent: 'center'
         }}>
-          <div style={{ position: 'relative', width: '90%', maxWidth: '400px', aspectRatio: '9/16' }}>
+          <div style={{ position: 'relative', width: '100%', height: '100%', maxWidth: '400px', maxHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <button
               onClick={() => setSelectedVideo(null)}
               style={{
-                position: 'absolute', top: -50, right: 0,
-                background: 'white', border: 'none', borderRadius: '50%',
+                position: 'absolute', top: 16, left: 16, zIndex: 10,
+                background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(4px)', border: 'none', borderRadius: '50%',
                 width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                cursor: 'pointer'
+                cursor: 'pointer', color: 'white'
               }}
             >
-              <X size={24} color="black" />
+              <X size={24} />
             </button>
             <video
               src={selectedVideo.video_url}
               controls
               autoPlay
-              style={{ width: '100%', height: '100%', borderRadius: 16, boxShadow: '0 20px 50px rgba(0,0,0,0.5)', background: 'black' }}
+              style={{ width: '100%', maxHeight: '100%', objectFit: 'contain', background: 'black' }}
             />
           </div>
         </div>

@@ -122,8 +122,14 @@ export default function AdminLayout() {
   function handleSearchSelect(item) {
     setSearchQuery('');
     setShowSearchDrop(false);
-    if (item.type === 'author') navigate('/dashboard/authors');
-    else if (item.type === 'book') navigate('/dashboard/books-review');
+    if (item.type === 'author') navigate('/dashboard/authors', { state: { selectedAuthor: { id: item.id, full_name: item.label } } });
+    else if (item.type === 'book') navigate('/dashboard/books-review', { state: { selectedBook: { id: item.id, title: item.label, author_name: item.sub } } });
+  }
+
+  function handleSearchKeyDown(e) {
+    if (e.key === 'Enter' && searchResults.length > 0) {
+      handleSearchSelect(searchResults[0]);
+    }
   }
 
   const handleLogout = async () => {
@@ -239,6 +245,7 @@ export default function AdminLayout() {
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   onFocus={() => searchResults.length > 0 && setShowSearchDrop(true)}
+                  onKeyDown={handleSearchKeyDown}
                   placeholder="Search authors, books…"
                   style={{
                     border: 'none', outline: 'none', background: 'transparent',
