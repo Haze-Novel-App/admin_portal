@@ -4,16 +4,13 @@
   display: flex;
   flex-direction: column;
   min-height: calc(100vh - 100px);
-  padding: 24px;
-  background-color: #F1F4F9;
 }
 
-/* --- PAGE HEADER --- */
 .pageHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 28px;
+  margin-bottom: 20px;
 }
 
 .pageTitle {
@@ -695,4 +692,50 @@
   background: linear-gradient(90deg, #7C3AED 0%, #C026D3 100%);
   border-radius: 5px;
   transition: width 0.3s ease-out;
+}
+
+/* --- CONFIRM MODAL OVERLAY --- */
+.confirmOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.confirmPopup {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.confirmHeader h3 {
+  margin: 0 0 8px 0;
+  color: #1A202C;
+  font-size: 18px;
+}
+.confirmHeader p {
+  margin: 0;
+  color: #4A5568;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
 }

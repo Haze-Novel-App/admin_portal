@@ -31,6 +31,7 @@ export default function ReviewDashboard() {
   const [currentReportHistory, setCurrentReportHistory] = useState([]);
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
   const [bulkProgress, setBulkProgress] = useState({ current: 0, total: 0, currentItem: "" });
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: "", message: "", onConfirm: null });
 
   // Standard Magic Report for Bulk Approval
   const MAGIC_REPORT = {
@@ -267,10 +268,6 @@ export default function ReviewDashboard() {
       return;
     }
 
-    if (!confirm(`Are you sure you want to Magic Approve ${chaptersToApprove.length} chapters instantly? This will skip AI analysis and mark them as Approved.`)) {
-      return;
-    }
-
     setIsBulkProcessing(true);
     setBulkProgress({ current: 0, total: chaptersToApprove.length, currentItem: "Initializing..." });
     
@@ -467,7 +464,17 @@ export default function ReviewDashboard() {
                   {/* Magic Bulk Approve Button */}
                   <button
                     className={`${styles.btn} ${styles.btnMagic}`}
-                    onClick={() => handleBulkMagicApprove(chapters.filter(c => c.status === 'review'))}
+                    onClick={() => {
+                      setConfirmModal({
+                        isOpen: true,
+                        title: "Magic Approve Chapters",
+                        message: `Are you sure you want to Magic Approve ${chapters.filter(c => c.status === 'review').length} chapters instantly? This will skip AI analysis and mark them as Approved.`,
+                        onConfirm: () => {
+                          setConfirmModal({ isOpen: false });
+                          handleBulkMagicApprove(chapters.filter(c => c.status === 'review'));
+                        }
+                      });
+                    }}
                     disabled={isBulkProcessing || chapters.filter(c => c.status === 'review').length === 0}
                   >
                     {isBulkProcessing ? <Loader size={16} className="animate-spin" /> : <Zap size={16} />}
@@ -581,20 +588,28 @@ export default function ReviewDashboard() {
               </h2>
               <button
                 className={`${styles.btn} ${styles.btnMagic}`}
-                onClick={async () => {
-                  if (!confirm("Caution: This will Magic Approve ALL chapters for ALL books shown here. Proceed?")) return;
-
-                  const allReviewChapters = [];
-                  for (const book of books) {
-                    const { data } = await supabase.from('chapters').select('*').eq('book_id', book.id).eq('status', 'review');
-                    if (data) allReviewChapters.push(...data);
-                  }
-
-                  if (allReviewChapters.length === 0) {
-                    alert("No chapters currently in review.");
-                    return;
-                  }
-                  handleBulkMagicApprove(allReviewChapters);
+                onClick={() => {
+                  setConfirmModal({
+                    isOpen: true,
+                    title: "Approve All Books",
+                    message: "Caution: This will Magic Approve ALL chapters for ALL books shown here. Proceed?",
+                    onConfirm: async () => {
+                      setConfirmModal({ isOpen: false });
+                      setIsBulkProcessing(true);
+                      setBulkProgress({ current: 0, total: 1, currentItem: "Fetching chapters..." });
+                      const allReviewChapters = [];
+                      for (const book of books) {
+                        const { data } = await supabase.from('chapters').select('*').eq('book_id', book.id).eq('status', 'review');
+                        if (data) allReviewChapters.push(...data);
+                      }
+                      if (allReviewChapters.length === 0) {
+                        setIsBulkProcessing(false);
+                        alert("No chapters currently in review.");
+                        return;
+                      }
+                      handleBulkMagicApprove(allReviewChapters);
+                    }
+                  });
                 }}
                 disabled={isBulkProcessing || books.length === 0}
               >
@@ -663,15 +678,41 @@ export default function ReviewDashboard() {
             
             <div className={styles.progressBody}>
               <div className={styles.progressStats}>
-                <span>{Math.round((bulkProgress.current / bulkProgress.total) * 100)}% Complete</span>
+                <span>{Math.round((bulkProgress.current / bulkProgress.total) * 100) || 0}% Complete</span>
                 <span>{bulkProgress.current} / {bulkProgress.total}</span>
               </div>
               <div className={styles.progressTrack}>
                 <div 
                   className={styles.progressBar} 
-                  style={{ width: `${(bulkProgress.current / bulkProgress.total) * 100}%` }}
+                  style={{ width: `${(bulkProgress.current / bulkProgress.total) * 100 || 0}%` }}
                 />
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Custom Confirmation Modal */}
+      {confirmModal.isOpen && (
+        <div className={styles.confirmOverlay}>
+          <div className={styles.confirmPopup}>
+            <div className={styles.confirmHeader}>
+              <h3>{confirmModal.title}</h3>
+              <p>{confirmModal.message}</p>
+            </div>
+            <div className={styles.confirmActions}>
+              <button 
+                className={`${styles.btn} ${styles.btnOutline}`} 
+                onClick={() => setConfirmModal({ isOpen: false, title: "", message: "", onConfirm: null })}
+              >
+                Cancel
+              </button>
+              <button 
+                className={`${styles.btn} ${styles.btnMagic}`} 
+                onClick={confirmModal.onConfirm}
+              >
+                Proceed
+              </button>
             </div>
           </div>
         </div>

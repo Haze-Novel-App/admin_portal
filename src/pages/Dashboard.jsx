@@ -130,9 +130,9 @@ export default function Dashboard() {
   };
 
   return (
-    <div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
       {/* Top Cards Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 20, marginBottom: 30 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--sp-5)' }}>
         <StatCard
           title="Total Readers"
           value={loading ? '...' : stats.readers}
@@ -162,18 +162,17 @@ export default function Dashboard() {
           value={loading ? '...' : `${stats.readTimeHours}h`}
           icon={<Clock size={24} />}
           percent="All users"
-          isGold
         />
       </div>
 
       {/* Charts Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 'var(--sp-5)' }}>
 
         {/* Main Line Chart */}
         <div className="card" style={{ minHeight: 400, display: 'flex', flexDirection: 'column' }}>
           <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between' }}>
-            <h3 style={{ margin: 0 }}>User Growth (Last 7 Days)</h3>
-            <span style={{ fontSize: 12, color: '#888' }}>Live Data</span>
+            <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-main)' }}>User Growth (Last 7 Days)</h3>
+            <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>Live Data</span>
           </div>
 
           <div style={{ flex: 1 }}>
@@ -181,16 +180,16 @@ export default function Dashboard() {
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="colorReaders" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#7C3AED" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#b07d2e" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="#b07d2e" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#888', fontSize: 12 }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#888', fontSize: 12 }} />
-                <Tooltip contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }} />
-                <Area type="monotone" dataKey="readers" name="Readers" stroke="#7C3AED" strokeWidth={3} fillOpacity={1} fill="url(#colorReaders)" />
-                <Area type="monotone" dataKey="authors" name="Authors" stroke="#1A1A1A" strokeWidth={3} fill="transparent" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)', fontSize: 12 }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
+                <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid var(--border)', boxShadow: 'var(--shadow-md)', background: 'var(--bg-card)', color: 'var(--text-main)' }} />
+                <Area type="monotone" dataKey="readers" name="Readers" stroke="#b07d2e" strokeWidth={3} fillOpacity={1} fill="url(#colorReaders)" />
+                <Area type="monotone" dataKey="authors" name="Authors" stroke="#b0ada8" strokeWidth={3} fill="transparent" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -199,16 +198,16 @@ export default function Dashboard() {
         {/* Side Bar Chart */}
         <div className="card" style={{ minHeight: 400, display: 'flex', flexDirection: 'column' }}>
           <div style={{ marginBottom: 20 }}>
-            <h3 style={{ margin: 0 }}>User Distribution</h3>
+            <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-main)' }}>User Distribution</h3>
           </div>
           <div style={{ flex: 1 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#888', fontSize: 10 }} />
-                <Tooltip cursor={{ fill: 'transparent' }} contentStyle={{ borderRadius: 8 }} />
-                <Bar dataKey="readers" name="Readers" fill="#7C3AED" radius={[4, 4, 0, 0]} barSize={20} />
-                <Bar dataKey="authors" name="Authors" fill="#E2E2E2" radius={[4, 4, 0, 0]} barSize={20} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
+                <Tooltip cursor={{ fill: 'transparent' }} contentStyle={{ borderRadius: 10, border: '1px solid var(--border)', boxShadow: 'var(--shadow-md)', background: 'var(--bg-card)', color: 'var(--text-main)' }} />
+                <Bar dataKey="readers" name="Readers" fill="#b07d2e" radius={[4, 4, 0, 0]} barSize={20} />
+                <Bar dataKey="authors" name="Authors" fill="#e0ddd9" radius={[4, 4, 0, 0]} barSize={20} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -219,58 +218,45 @@ export default function Dashboard() {
   );
 }
 
-// Re-usable Stat Card Component with "Skytix" styling
-function StatCard({ title, value, icon, percent, isGold }) {
+function StatCard({ title, value, icon, percent, color = 'default' }) {
+  const isPositive = typeof percent === 'string' && percent.startsWith('+');
+  const isLive = percent === 'Live';
+
   return (
-    <div className="card" style={{
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'flex-start',
-      background: isGold ? 'linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%)' : 'white',
-      color: isGold ? 'white' : '#1A1A1A'
-    }}>
-      <div>
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div style={{
-          color: isGold ? 'rgba(255,255,255,0.8)' : '#8898AA',
-          fontSize: 13,
-          fontWeight: 600,
-          marginBottom: 8,
-          textTransform: 'uppercase',
-          letterSpacing: '0.5px'
+          fontSize: 11, fontWeight: 600, textTransform: 'uppercase',
+          letterSpacing: '0.07em', color: 'var(--text-faint)'
         }}>
           {title}
         </div>
-        <div style={{ fontSize: 32, fontWeight: 800, marginBottom: 8 }}>{value}</div>
-
-        {percent && (
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-            padding: '4px 8px',
-            borderRadius: 6,
-            fontSize: 12,
-            background: isGold ? 'rgba(255,255,255,0.2)' : '#F5F3FF',
-            color: isGold ? 'white' : '#7C3AED',
-            fontWeight: 700
-          }}>
-            <TrendingUp size={12} /> {percent}
-          </div>
-        )}
+        <div style={{
+          width: 36, height: 36, borderRadius: 'var(--radius-md)',
+          background: 'var(--primary-light)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          color: 'var(--primary)'
+        }}>
+          {icon}
+        </div>
       </div>
 
-      <div style={{
-        width: 48,
-        height: 48,
-        borderRadius: '50%',
-        background: isGold ? 'rgba(255,255,255,0.2)' : '#F4F6F8',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: isGold ? 'white' : '#7C3AED'
-      }}>
-        {icon}
+      <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+        {value}
       </div>
+
+      {percent && (
+        <div style={{
+          display: 'inline-flex', alignItems: 'center', gap: 4,
+          padding: '3px 8px', borderRadius: 'var(--radius-full)',
+          fontSize: 12, fontWeight: 600,
+          background: isLive ? 'var(--success-bg)' : isPositive ? 'var(--primary-light)' : 'var(--bg-main)',
+          color: isLive ? 'var(--success)' : isPositive ? 'var(--primary)' : 'var(--text-muted)',
+          width: 'fit-content'
+        }}>
+          {!isLive && <TrendingUp size={11} />} {percent}
+        </div>
+      )}
     </div>
   );
 }

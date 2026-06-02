@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import styles from './ResetPassword.module.css';
-import { Eye, EyeOff, Mail, Lock, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, BookOpen } from 'lucide-react';
 
 const REDIRECT_URL = 'https://admin.shelfiebooks.in/reset-password';
 
@@ -153,10 +153,22 @@ export default function ResetPassword() {
   return (
     <div className={styles.container}>
       <div className={styles.card}>
-        <ShieldCheck className={styles.brandIcon} size={46} />
+        <div className={styles.brandIcon} style={{ display: 'flex', justifyContent: 'center', marginBottom: 'var(--sp-2)' }}>
+          <BookOpen size={28} color="var(--primary)" />
+        </div>
         <h2 className={styles.title}>
           {mode === 'set' ? 'Set New Password' : 'Reset Password'}
         </h2>
+        {mode === 'request' && (
+          <p style={{ fontSize: 14, textAlign: 'center', color: 'var(--text-muted)', margin: '0 0 var(--sp-8)' }}>
+            Enter your email to receive a reset link
+          </p>
+        )}
+        {mode === 'set' && (
+          <p style={{ fontSize: 14, textAlign: 'center', color: 'var(--text-muted)', margin: '0 0 var(--sp-8)' }}>
+            Please enter your new password below
+          </p>
+        )}
 
         {message && <div className={styles.message}>{message}</div>}
 

@@ -392,39 +392,46 @@ export default function UploadShorts() {
 
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-      <h2 style={{ fontSize: 24, fontWeight: 'bold', marginBottom: 20 }}>Upload Short</h2>
+      <div style={{ marginBottom: 'var(--sp-8)' }}>
+        <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-main)', margin: 0, letterSpacing: '-0.03em' }}>
+          Upload Short
+        </h1>
+        <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: '4px 0 0' }}>
+          Add a new promotional video or short
+        </p>
+      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: 24 }}>
 
         {/* LEFT COLUMN: Inputs */}
         <div className="card" style={{ position: 'relative' }}>
           
-          <label style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#555' }}>Video Title</label>
+          <label style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: 'var(--text-main)' }}>Video Title</label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. New Fantasy Arrivals!"
             className="input"
-            style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #ddd', marginBottom: 20 }}
+            style={{ width: '100%', padding: 12, borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', marginBottom: 20, background: 'var(--surface)', color: 'var(--text-main)' }}
           />
 
           {/* NEW: Searchable Book Dropdown */}
-          <label style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#555' }}>Link to Book (Optional)</label>
+          <label style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: 'var(--text-main)' }}>Link to Book (Optional)</label>
           <div style={{ position: 'relative', marginBottom: 20 }}>
             {/* Dropdown Trigger */}
             <div 
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               style={{ 
-                width: '100%', padding: '12px 16px', borderRadius: 8, border: '1px solid #ddd', 
-                background: 'white', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+                width: '100%', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', 
+                background: 'var(--surface)', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: selectedBookId ? '#1A1A1A' : '#888' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: selectedBookId ? 'var(--text-main)' : 'var(--text-muted)' }}>
                 <Book size={16} />
                 {selectedBookId ? selectedBookTitle : 'Select a book to link...'}
               </div>
-              <ChevronDown size={16} color="#888" />
+              <ChevronDown size={16} color="var(--text-muted)" />
             </div>
 
             {/* Transparent overlay to handle closing dropdown when clicking outside */}
@@ -437,29 +444,29 @@ export default function UploadShorts() {
 
             {/* Dropdown Menu */}
             {isDropdownOpen && (
-              <div style={{ 
+              <div className="card" style={{ 
                 position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, zIndex: 10, 
-                background: 'white', border: '1px solid #E2E8F0', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                padding: 0, border: '1px solid var(--border-light)',
                 overflow: 'hidden'
               }}>
-                <div style={{ padding: 8, borderBottom: '1px solid #E2E8F0', position: 'relative' }}>
-                  <Search size={14} color="#888" style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)' }} />
+                <div style={{ padding: 8, borderBottom: '1px solid var(--border-light)', position: 'relative' }}>
+                  <Search size={14} color="var(--text-muted)" style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)' }} />
                   <input
                     type="text"
                     placeholder="Search books..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onClick={(e) => e.stopPropagation()} // Prevent closing when typing
-                    style={{ width: '100%', padding: '8px 8px 8px 30px', borderRadius: 6, border: '1px solid #E2E8F0', outline: 'none', fontSize: 13 }}
+                    style={{ width: '100%', padding: '8px 8px 8px 30px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-light)', outline: 'none', fontSize: 13, background: 'var(--surface)', color: 'var(--text-main)' }}
                   />
                 </div>
                 <div style={{ maxHeight: 200, overflowY: 'auto' }}>
                   <div
                     onClick={() => { setSelectedBookId(''); setIsDropdownOpen(false); }}
                     style={{ 
-                      padding: '10px 16px', cursor: 'pointer', borderBottom: '1px solid #E2E8F0', fontSize: 14,
-                      background: selectedBookId === '' ? '#F3E8FF' : 'white',
-                      color: selectedBookId === '' ? '#7C3AED' : '#4A5568',
+                      padding: '10px 16px', cursor: 'pointer', borderBottom: '1px solid var(--border-light)', fontSize: 14,
+                      background: selectedBookId === '' ? 'var(--bg-main)' : 'var(--surface)',
+                      color: selectedBookId === '' ? 'var(--primary)' : 'var(--text-main)',
                       fontWeight: selectedBookId === '' ? 600 : 400
                     }}
                   >
@@ -470,9 +477,9 @@ export default function UploadShorts() {
                       key={book.id}
                       onClick={() => { setSelectedBookId(book.id); setIsDropdownOpen(false); }}
                       style={{ 
-                        padding: '10px 16px', cursor: 'pointer', borderBottom: '1px solid #E2E8F0', fontSize: 14,
-                        background: selectedBookId === book.id ? '#F3E8FF' : 'white',
-                        color: selectedBookId === book.id ? '#7C3AED' : '#1A1A1A',
+                        padding: '10px 16px', cursor: 'pointer', borderBottom: '1px solid var(--border-light)', fontSize: 14,
+                        background: selectedBookId === book.id ? 'var(--bg-main)' : 'var(--surface)',
+                        color: selectedBookId === book.id ? 'var(--primary)' : 'var(--text-main)',
                         fontWeight: selectedBookId === book.id ? 600 : 400
                       }}
                     >
@@ -480,7 +487,7 @@ export default function UploadShorts() {
                     </div>
                   ))}
                   {filteredBooks.length === 0 && (
-                    <div style={{ padding: '16px', textAlign: 'center', color: '#888', fontSize: 13 }}>
+                    <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
                       No books found.
                     </div>
                   )}
@@ -500,22 +507,22 @@ export default function UploadShorts() {
 
           {/* Dropzone Area */}
           <div {...getRootProps()} style={{
-            border: '2px dashed #ddd',
-            borderRadius: 12,
+            border: '2px dashed var(--border-light)',
+            borderRadius: 'var(--radius-lg)',
             padding: 40,
             textAlign: 'center',
             cursor: 'pointer',
-            backgroundColor: isDragActive ? '#F9FAFB' : 'white',
+            backgroundColor: isDragActive ? 'var(--bg-main)' : 'var(--surface)',
             transition: 'all 0.2s'
           }}>
             <input {...getInputProps()} />
-            <div style={{ background: '#F4F6F8', width: 60, height: 60, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-              <UploadCloud size={24} color="#7C3AED" />
+            <div style={{ background: 'var(--bg-main)', width: 60, height: 60, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+              <UploadCloud size={24} color="var(--primary)" />
             </div>
-            <p style={{ fontWeight: 600, color: '#333' }}>Click or drag video here</p>
-            <p style={{ fontSize: 13, color: '#888', marginTop: 4 }}>MP4 or MOV, Max 60s</p>
+            <p style={{ fontWeight: 600, color: 'var(--text-main)' }}>Click or drag video here</p>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>MP4 or MOV, Max 60s</p>
             {file && (
-               <div style={{ marginTop: 12, fontSize: 14, color: '#4CAF50', fontWeight: 600 }}>
+               <div style={{ marginTop: 12, fontSize: 14, color: 'var(--success-main)', fontWeight: 600 }}>
                  <CheckCircle size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'middle' }} />
                  {file.name} selected
                </div>
@@ -535,14 +542,15 @@ export default function UploadShorts() {
               width: '100%',
               marginTop: 24,
               padding: 14,
-              background: '#7C3AED',
+              background: 'var(--primary)',
               color: 'white',
               border: 'none',
-              borderRadius: 10,
+              borderRadius: 'var(--radius-md)',
               fontSize: 16,
               fontWeight: 600,
               cursor: uploading || !file || !title ? 'not-allowed' : 'pointer',
-              opacity: uploading || !file || !title ? 0.6 : 1
+              opacity: uploading || !file || !title ? 0.6 : 1,
+              boxShadow: '0 4px 12px rgba(176, 125, 46, 0.3)'
             }}
           >
             {uploading ? 'Uploading & Processing...' : 'Publish Short'}
@@ -550,8 +558,8 @@ export default function UploadShorts() {
         </div>
 
         {/* RIGHT COLUMN: Preview */}
-        <div>
-          <div style={{ fontWeight: 600, marginBottom: 12, color: '#555' }}>Mobile Preview</div>
+        <div className="card">
+          <div style={{ fontWeight: 600, marginBottom: 12, color: 'var(--text-muted)' }}>Mobile Preview</div>
           <div style={{
             width: '100%',
             aspectRatio: '9/16',
@@ -559,7 +567,7 @@ export default function UploadShorts() {
             borderRadius: 20,
             overflow: 'hidden',
             position: 'relative',
-            border: '4px solid #333',
+            border: '4px solid var(--text-main)',
             boxShadow: '0 10px 30px rgba(0,0,0,0.2)'
           }}>
             {thumbnailPreview ? (

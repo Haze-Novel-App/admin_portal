@@ -309,19 +309,23 @@ export default function Videos() {
   return (
     <div>
       {/* Header Section */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 30 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-8)' }}>
         <div>
-          <h2 style={{ fontSize: 24, fontWeight: 700, margin: 0, color: '#1A1A1A' }}>Video Library</h2>
-          <p style={{ margin: '4px 0 0', color: '#8898AA', fontSize: 14 }}>Manage your shorts and promotional content</p>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-main)', margin: 0, letterSpacing: '-0.03em' }}>
+            Video Library
+          </h1>
+          <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: '4px 0 0' }}>
+            Manage your shorts and promotional content
+          </p>
         </div>
 
         <button
           onClick={() => navigate('/dashboard/videos/new')}
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
-            background: '#7C3AED', color: 'white', border: 'none',
-            padding: '12px 24px', borderRadius: 12, fontSize: 14, fontWeight: 600,
-            cursor: 'pointer', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.3)'
+            background: 'var(--primary)', color: 'white', border: 'none',
+            padding: '12px 24px', borderRadius: 'var(--radius-md)', fontSize: 14, fontWeight: 600,
+            cursor: 'pointer', boxShadow: '0 4px 12px rgba(176, 125, 46, 0.3)'
           }}
         >
           <Plus size={18} /> Upload New Video
@@ -331,24 +335,24 @@ export default function Videos() {
       {/* Main Page Search Bar */}
       <div className="card" style={{ marginBottom: 24, display: 'flex', gap: 16, padding: 16 }}>
         <div style={{ flex: 1, position: 'relative' }}>
-          <Search size={18} color="#8898AA" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }} />
+          <Search size={18} color="var(--text-muted)" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }} />
           <input
             type="text"
             placeholder="Search videos..."
-            style={{ width: '100%', padding: '10px 10px 10px 42px', borderRadius: 8, border: '1px solid #E8E8E8', fontSize: 14, outline: 'none' }}
+            style={{ width: '100%', padding: '10px 10px 10px 42px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', fontSize: 14, outline: 'none' }}
           />
         </div>
       </div>
 
       {/* VIDEO GRID */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: 40, color: '#888' }}>Loading videos...</div>
+        <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>Loading videos...</div>
       ) : videos.length === 0 ? (
-        <div className="card" style={{ minHeight: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#8898AA' }}>
-          <div style={{ background: '#F4F6F8', padding: 20, borderRadius: '50%', marginBottom: 16 }}>
-            <Plus size={32} color="#7C3AED" />
+        <div className="card" style={{ minHeight: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
+          <div style={{ background: 'var(--bg-main)', padding: 20, borderRadius: '50%', marginBottom: 16 }}>
+            <Plus size={32} color="var(--primary)" />
           </div>
-          <h3 style={{ margin: '0 0 8px', color: '#1A1A1A' }}>No videos yet</h3>
+          <h3 style={{ margin: '0 0 8px', color: 'var(--text-main)' }}>No videos yet</h3>
           <p style={{ margin: 0, fontSize: 14 }}>Upload your first short to get started.</p>
         </div>
       ) : (
@@ -386,31 +390,31 @@ export default function Videos() {
 
               {/* Info */}
               <div style={{ flex: 1 }}>
-                <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px', color: '#1A1A1A' }}>{video.title}</h3>
+                <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px', color: 'var(--text-main)' }}>{video.title}</h3>
                 
                 {/* Linked Book Badge */}
                 {video.book_id ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: 13, color: '#7C3AED', background: '#F3E8FF', padding: '4px 8px', borderRadius: 6, width: 'fit-content' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: 13, color: 'var(--primary)', background: 'var(--surface)', border: '1px solid var(--border-light)', padding: '4px 8px', borderRadius: 'var(--radius-sm)', width: 'fit-content' }}>
                     <Book size={14} /> {getBookTitle(video.book_id)}
                   </div>
                 ) : (
-                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: 13, color: '#8898AA', background: '#F4F6F8', padding: '4px 8px', borderRadius: 6, width: 'fit-content' }}>
+                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: 13, color: 'var(--text-muted)', background: 'var(--bg-main)', padding: '4px 8px', borderRadius: 'var(--radius-sm)', width: 'fit-content' }}>
                     <LinkIcon size={14} /> Unlinked
                   </div>
                 )}
               </div>
 
               {/* Actions */}
-              <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #F0F0F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <button
                   onClick={() => openLinkModal(video)}
-                  style={{ background: '#F4F6F8', color: '#4A5568', border: 'none', padding: '6px 12px', borderRadius: 6, fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
+                  style={{ background: 'var(--bg-main)', color: 'var(--text-main)', border: 'none', padding: '6px 12px', borderRadius: 'var(--radius-sm)', fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
                 >
                   <LinkIcon size={14} /> {video.book_id ? 'Change Book' : 'Link Book'}
                 </button>
                 <button
                   onClick={() => deleteVideo(video.id)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#FF5252', padding: 4 }}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--error-main)', padding: 4 }}
                   title="Delete Video"
                 >
                   <Trash2 size={18} />
@@ -429,15 +433,15 @@ export default function Videos() {
           background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(2px)',
           display: 'flex', alignItems: 'center', justifyContent: 'center'
         }}>
-          <div className="card" style={{ width: '90%', maxWidth: '450px', padding: 24, background: 'white', borderRadius: 16, display: 'flex', flexDirection: 'column' }}>
+          <div className="card" style={{ width: '90%', maxWidth: '450px', padding: 24, display: 'flex', flexDirection: 'column' }}>
              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <h3 style={{ margin: 0, fontSize: 18, color: '#1A1A1A' }}>Link Video to Book</h3>
+                <h3 style={{ margin: 0, fontSize: 18, color: 'var(--text-main)' }}>Link Video to Book</h3>
                 <button onClick={() => setLinkModalOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}>
-                  <X size={20} color="#888" />
+                  <X size={20} color="var(--text-muted)" />
                 </button>
              </div>
 
-             <p style={{ fontSize: 14, color: '#4A5568', marginBottom: 24 }}>
+             <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 24 }}>
                Select a book to feature <strong>{videoToLink.title}</strong> on its detail page.
              </p>
 
@@ -447,15 +451,15 @@ export default function Videos() {
                <div 
                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                  style={{ 
-                   width: '100%', padding: '12px 16px', borderRadius: 8, border: '1px solid #ddd', 
-                   background: 'white', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+                   width: '100%', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', 
+                   background: 'var(--surface)', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
                  }}
                >
-                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: selectedBookId ? '#1A1A1A' : '#888' }}>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: selectedBookId ? 'var(--text-main)' : 'var(--text-muted)' }}>
                    <Book size={16} />
                    {selectedBookId ? getBookTitle(selectedBookId) : 'Select a book to link...'}
                  </div>
-                 <ChevronDown size={16} color="#888" />
+                 <ChevronDown size={16} color="var(--text-muted)" />
                </div>
 
                {/* Transparent overlay to close dropdown when clicking outside */}
@@ -468,29 +472,29 @@ export default function Videos() {
 
                {/* Dropdown Menu */}
                {isDropdownOpen && (
-                 <div style={{ 
+                 <div className="card" style={{ 
                    position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, zIndex: 10, 
-                   background: 'white', border: '1px solid #E2E8F0', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                   padding: 0, border: '1px solid var(--border-light)',
                    overflow: 'hidden'
                  }}>
-                   <div style={{ padding: 8, borderBottom: '1px solid #E2E8F0', position: 'relative' }}>
-                     <Search size={14} color="#888" style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)' }} />
+                   <div style={{ padding: 8, borderBottom: '1px solid var(--border-light)', position: 'relative' }}>
+                     <Search size={14} color="var(--text-muted)" style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)' }} />
                      <input
                        type="text"
                        placeholder="Search books..."
                        value={bookSearchQuery}
                        onChange={(e) => setBookSearchQuery(e.target.value)}
                        onClick={(e) => e.stopPropagation()} // Prevent closing when typing
-                       style={{ width: '100%', padding: '8px 8px 8px 30px', borderRadius: 6, border: '1px solid #E2E8F0', outline: 'none', fontSize: 13 }}
+                       style={{ width: '100%', padding: '8px 8px 8px 30px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-light)', outline: 'none', fontSize: 13, background: 'var(--surface)', color: 'var(--text-main)' }}
                      />
                    </div>
                    <div style={{ maxHeight: 200, overflowY: 'auto' }}>
                      <div
                        onClick={() => { setSelectedBookId(''); setIsDropdownOpen(false); }}
                        style={{ 
-                         padding: '10px 16px', cursor: 'pointer', borderBottom: '1px solid #E2E8F0', fontSize: 14,
-                         background: selectedBookId === '' ? '#F3E8FF' : 'white',
-                         color: selectedBookId === '' ? '#7C3AED' : '#4A5568',
+                         padding: '10px 16px', cursor: 'pointer', borderBottom: '1px solid var(--border-light)', fontSize: 14,
+                         background: selectedBookId === '' ? 'var(--bg-main)' : 'var(--surface)',
+                         color: selectedBookId === '' ? 'var(--primary)' : 'var(--text-main)',
                          fontWeight: selectedBookId === '' ? 600 : 400
                        }}
                      >
@@ -501,9 +505,9 @@ export default function Videos() {
                          key={book.id}
                          onClick={() => { setSelectedBookId(book.id); setIsDropdownOpen(false); }}
                          style={{ 
-                           padding: '10px 16px', cursor: 'pointer', borderBottom: '1px solid #E2E8F0', fontSize: 14,
-                           background: selectedBookId === book.id ? '#F3E8FF' : 'white',
-                           color: selectedBookId === book.id ? '#7C3AED' : '#1A1A1A',
+                           padding: '10px 16px', cursor: 'pointer', borderBottom: '1px solid var(--border-light)', fontSize: 14,
+                           background: selectedBookId === book.id ? 'var(--bg-main)' : 'var(--surface)',
+                           color: selectedBookId === book.id ? 'var(--primary)' : 'var(--text-main)',
                            fontWeight: selectedBookId === book.id ? 600 : 400
                          }}
                        >
@@ -511,7 +515,7 @@ export default function Videos() {
                        </div>
                      ))}
                      {filteredBooks.length === 0 && (
-                       <div style={{ padding: '16px', textAlign: 'center', color: '#888', fontSize: 13 }}>
+                       <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
                          No books found.
                        </div>
                      )}
@@ -523,14 +527,14 @@ export default function Videos() {
              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 'auto' }}>
                 <button 
                   onClick={() => setLinkModalOpen(false)}
-                  style={{ padding: '10px 16px', borderRadius: 8, border: '1px solid #E2E8F0', background: 'white', cursor: 'pointer', fontWeight: 600, color: '#4A5568' }}
+                  style={{ padding: '10px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', background: 'var(--surface)', cursor: 'pointer', fontWeight: 600, color: 'var(--text-main)' }}
                 >
                   Cancel
                 </button>
                 <button 
                   onClick={handleSaveLink}
                   disabled={isLinking}
-                  style={{ padding: '10px 16px', borderRadius: 8, border: 'none', background: '#7C3AED', color: 'white', cursor: 'pointer', fontWeight: 600 }}
+                  style={{ padding: '10px 16px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--primary)', color: 'white', cursor: 'pointer', fontWeight: 600 }}
                 >
                   {isLinking ? 'Saving...' : 'Save Link'}
                 </button>

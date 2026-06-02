@@ -54,7 +54,10 @@ import Settings from './pages/Settings';
 import UploadShorts from './pages/UploadShorts';
 import ReviewDashboard from './pages/review/ReviewDashboard';
 import AuthorsPage from './pages/AuthorsPage';
+import ReadersPage from './pages/ReadersPage';
 import ResetPassword from './pages/ResetPassword';
+import ViewAllBooks from './pages/ViewAllBooks';
+import BookDetails from './pages/BookDetails';
 
 function App() {
   const [session, setSession] = useState(null);
@@ -96,7 +99,10 @@ function App() {
           <Route path="videos" element={<Videos />} />
           <Route path="videos/new" element={<UploadShorts />} />
           <Route path="books-review" element={<ReviewDashboard />} />
+          <Route path="all-books" element={<ViewAllBooks />} />
+          <Route path="all-books/:bookId" element={<BookDetails />} />
           <Route path="authors" element={<AuthorsPage />} />
+          <Route path="readers" element={<ReadersPage />} />
           <Route path="settings" element={<Settings />} />
         </Route>
 

@@ -1,124 +1,101 @@
-/* src/pages/Login.module.css */
-.container {
-  height: 100vh;
+.page {
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* A subtle dark gradient background */
-  background: linear-gradient(135deg, #121212 0%, #1e1e1e 100%);
-  color: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  background: var(--bg-main);
+  padding: var(--sp-6);
 }
 
-.loginCard {
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-10) var(--sp-8);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
   width: 100%;
   max-width: 400px;
-  padding: 3rem 2.5rem;
-  background: #252525;
-  border-radius: 16px;
-  /* A more prominent, softer shadow for depth */
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-  text-align: center;
-  border: 1px solid #333;
 }
 
-.brandIcon {
-    color: #646cff;
-    margin-bottom: 1rem;
+.logoMark {
+  font-size: 28px;
+  color: var(--primary);
+  text-align: center;
+  margin-bottom: var(--sp-2);
 }
 
 .title {
-  margin-bottom: 2.5rem;
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #eee;
-  letter-spacing: 0.5px;
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--text-main);
+  margin: 0 0 var(--sp-1);
+  letter-spacing: -0.03em;
 }
 
-.inputGroup {
-  position: relative;
-  margin-bottom: 1.5rem;
-  width: 100%; /* Ensure the group doesn't overflow */
+.subtitle {
+  font-size: 14px;
+  text-align: center;
+  color: var(--text-muted);
+  margin: 0 0 var(--sp-8);
 }
 
-/* Positions the icon inside the input field */
-.inputIcon {
-    position: absolute;
-    top: 50%;
-    left: 15px;
-    transform: translateY(-50%);
-    color: #888;
-    transition: color 0.3s ease;
+.label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: var(--sp-2);
 }
 
 .input {
   width: 100%;
-  padding: 14px 14px 14px 45px; /* Large left padding for icon */
-  background: #1a1a1a;
-  border: 2px solid #333;
-  border-radius: 10px;
-  color: white;
-  font-size: 1rem;
-  transition: all 0.3s ease;
-  
-  /* --- THE CRITICAL FIX --- */
-  box-sizing: border-box; 
+  height: 42px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-main);
+  font-size: 14px;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  margin-bottom: var(--sp-5);
 }
 
-/* Highlight border and icon on focus */
 .input:focus {
-    outline: none;
-    border-color: #646cff;
-    background: #1f1f1f;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-highlight);
 }
 
-.input:focus + .inputIcon {
-    color: #646cff;
-}
-
-.input::placeholder {
-    color: #666;
-}
+.input::placeholder { color: var(--text-faint); }
 
 .button {
   width: 100%;
-  padding: 14px;
-  /* A modern gradient button */
-  background: linear-gradient(to right, #646cff, #858dff);
+  height: 44px;
+  background: var(--primary);
   color: white;
   border: none;
-  border-radius: 10px;
-  font-size: 1.1rem;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
-  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+  transition: background var(--transition), box-shadow var(--transition);
+  letter-spacing: 0.01em;
 }
 
-.button:hover:not(:disabled) {
-    transform: translateY(-2px);
-    filter: brightness(1.1);
-    box-shadow: 0 10px 20px -10px rgba(100, 108, 255, 0.5);
+.button:hover {
+  background: var(--primary-hover);
+  box-shadow: var(--shadow-md);
 }
 
-.button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    background: #444;
-}
+.button:active { transform: scale(0.99); }
 
-.linkRow {
-  margin-top: 1.5rem;
-}
-
-.linkButton {
-  background: none;
-  border: none;
-  color: #9aa0ff;
-  cursor: pointer;
-  font-size: 0.95rem;
-  text-decoration: underline;
-}
-
-.linkButton:hover {
-  color: #c1c5ff;
+.error {
+  font-size: 13px;
+  color: var(--error);
+  text-align: center;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--error-bg);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--sp-4);
 }

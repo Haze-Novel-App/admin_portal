@@ -1,37 +1,91 @@
 :root {
-  /* Core Colors extracted from your image */
-  --bg-main: #F4F6F8;        /* Light Gray Background */
+  /* === SURFACES === */
+  --bg-main: #F5F2E9;        /* Light Cream Background */
   --bg-card: #FFFFFF;        /* White Card Background */
-  --primary: #7C3AED;        /* Purple Accent */
-  --primary-light: #F5F3FF;  /* Very light purple for active states */
-  --text-main: #1A1A1A;      /* Almost Black */
-  --text-muted: #8898AA;     /* Gray text */
-  --border: #E8E8E8;
-  
-  /* Spacing & Radius */
-  --radius: 16px;
-  --shadow: 0 4px 20px rgba(0, 0, 0, 0.03); /* Soft shadow */
+  --bg-sidebar: #FFFFFF;     /* White Sidebar */
+  --bg-topbar: rgba(245, 242, 233, 0.85);
+
+  /* === TEXT === */
+  --text-main: #1A1A1A;      
+  --text-muted: #8898AA;     
+  --text-faint: #B0B0B0;
+  --text-inverse: #FFFFFF;
+
+  /* === ACCENT — Logo Gold Accent === */
+  --primary: #BE7823;        /* Gold Accent */
+  --primary-hover: #A36316;  /* Darker gold for hover */
+  --primary-light: #FCF6EF;  /* Very light gold */
+  --primary-highlight: rgba(190, 120, 35, 0.12);
+
+  /* === STATUS COLORS === */
+  --success: #10B981;
+  --success-bg: #ECFDF5;
+  --error: #EF4444;
+  --error-bg: #FEF2F2;
+  --warning: #F59E0B;
+  --warning-bg: #FEF3C7;
+
+  /* === BORDERS === */
+  --border: #E8E8E8;         /* Old border */
+  --border-strong: #E2E8F0;
+  --divider: #E8E8E8;
+
+  /* === SHADOWS === */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 4px 20px rgba(0, 0, 0, 0.03); /* Old shadow value */
+
+  /* === SPACING (4px system) === */
+  --sp-1: 4px;   --sp-2: 8px;   --sp-3: 12px;
+  --sp-4: 16px;  --sp-5: 20px;  --sp-6: 24px;
+  --sp-8: 32px;  --sp-10: 40px; --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* === RADIUS === */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* === TRANSITIONS === */
+  --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Global Reset */
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Inter', -apple-system, sans-serif;
+  font-family: 'Satoshi', 'Inter', -apple-system, sans-serif;
   background-color: var(--bg-main);
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
-* {
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
-/* Common Card Style */
+img, svg { display: block; }
+
+button { cursor: pointer; font: inherit; color: inherit; }
+
+/* Global card utility */
 .card {
   background: var(--bg-card);
-  border-radius: var(--radius);
-  padding: 24px;
-  box-shadow: var(--shadow);
-  border: 1px solid white;
+  border-radius: var(--radius-lg);
+  padding: var(--sp-6);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
 }
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: var(--radius-full); }

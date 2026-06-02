@@ -580,22 +580,29 @@ export default function AuthorsPage() {
         <div className={styles.container}>
             {selectedAuthor ? (
                 <>
-                    <div className={styles.pageHeader} style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-                        <button className={styles.backBtn} onClick={handleBack}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 'var(--sp-8)' }}>
+                        <button className={styles.backBtn} onClick={handleBack} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--surface)', border: '1px solid var(--border-light)', padding: '8px 12px', borderRadius: 'var(--radius-md)', cursor: 'pointer', color: 'var(--text-main)', fontWeight: 600 }}>
                             <ArrowLeft size={18} /> Back
                         </button>
-                        <div className={styles.avatarLarge}>{getInitials(selectedAuthor)}</div>
+                        <div className={styles.avatarLarge} style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, fontWeight: 700 }}>{getInitials(selectedAuthor)}</div>
                         <div style={{ flex: 1 }}>
-                            <h2 className={styles.authorName}>
+                            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-main)', margin: 0, letterSpacing: '-0.03em' }}>
                                 {selectedAuthor.full_name || 'Unnamed Author'}
-                            </h2>
-                            <div className={styles.authorMeta}>
+                            </h1>
+                            <div className={styles.authorMeta} style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, color: 'var(--text-muted)', fontSize: 14 }}>
                                 {selectedAuthor.created_at && (
                                     <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                                         <Calendar size={14} /> Joined {new Date(selectedAuthor.created_at).toLocaleDateString()}
                                     </span>
                                 )}
-                                <span className={`${styles.statusBadge} ${selectedAuthor.is_blocked ? styles.blocked : styles.active}`}>
+                                <span style={{
+                                    padding: '4px 10px',
+                                    borderRadius: 'var(--radius-sm)',
+                                    fontSize: 12,
+                                    fontWeight: 600,
+                                    color: selectedAuthor.is_blocked ? 'var(--error-main)' : 'var(--success-main)',
+                                    backgroundColor: selectedAuthor.is_blocked ? 'var(--error-bg)' : 'var(--success-bg)'
+                                }}>
                                     {selectedAuthor.is_blocked ? 'Blocked' : 'Active'}
                                 </span>
                             </div>
@@ -702,22 +709,22 @@ export default function AuthorsPage() {
                                                         Submitted: {new Date(book.submitted_at).toLocaleDateString()}
                                                     </div>
                                                 )}
-                                                <div className={styles.statChips}>
-                                                    <span className={`${styles.chip} ${styles.total}`}>
-                                                        <FileText size={10} /> {book.totalChapters} ch
+                                                <div className={styles.statChips} style={{ display: 'flex', gap: 6, marginTop: 12, flexWrap: 'wrap' }}>
+                                                    <span style={{ padding: '4px 8px', borderRadius: 'var(--radius-sm)', fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4, backgroundColor: 'var(--bg-main)', color: 'var(--text-muted)' }}>
+                                                        <FileText size={12} /> {book.totalChapters} ch
                                                     </span>
                                                     {book.inReview > 0 && (
-                                                        <span className={`${styles.chip} ${styles.review}`}>
+                                                        <span style={{ padding: '4px 8px', borderRadius: 'var(--radius-sm)', fontSize: 12, fontWeight: 600, backgroundColor: 'var(--warning-bg)', color: 'var(--warning-main)' }}>
                                                             {book.inReview} review
                                                         </span>
                                                     )}
                                                     {book.approved > 0 && (
-                                                        <span className={`${styles.chip} ${styles.approved}`}>
+                                                        <span style={{ padding: '4px 8px', borderRadius: 'var(--radius-sm)', fontSize: 12, fontWeight: 600, backgroundColor: 'var(--success-bg)', color: 'var(--success-main)' }}>
                                                             {book.approved} ok
                                                         </span>
                                                     )}
                                                     {book.rejected > 0 && (
-                                                        <span className={`${styles.chip} ${styles.rejected}`}>
+                                                        <span style={{ padding: '4px 8px', borderRadius: 'var(--radius-sm)', fontSize: 12, fontWeight: 600, backgroundColor: 'var(--error-bg)', color: 'var(--error-main)' }}>
                                                             {book.rejected} rej
                                                         </span>
                                                     )}
@@ -732,11 +739,16 @@ export default function AuthorsPage() {
                 </>
             ) : (
                 <>
-                    <div className={styles.pageHeader}>
-                        <h2 className={styles.pageTitle}>
-                            Authors <span className={styles.authorCount}>({authors.length})</span>
-                        </h2>
-                        <button className={styles.createAuthorBtn} onClick={openCreateModal}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-8)' }}>
+                        <div>
+                            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-main)', margin: 0, letterSpacing: '-0.03em' }}>
+                                Authors <span style={{ color: 'var(--text-muted)', fontWeight: 500, fontSize: 18 }}>({authors.length})</span>
+                            </h1>
+                            <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: '4px 0 0' }}>
+                                Manage authors and their books
+                            </p>
+                        </div>
+                        <button className={styles.createAuthorBtn} onClick={openCreateModal} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--primary)', color: 'white', border: 'none', padding: '12px 24px', borderRadius: 'var(--radius-md)', fontSize: 14, fontWeight: 600, cursor: 'pointer', boxShadow: '0 4px 12px rgba(176, 125, 46, 0.3)' }}>
                             <UserPlus size={16} /> Create Author
                         </button>
                     </div>
@@ -767,7 +779,16 @@ export default function AuthorsPage() {
                                         <div className={styles.authorCardEmail}>
                                             {`${author.bookCount} book${author.bookCount !== 1 ? 's' : ''}`}
                                         </div>
-                                        <span className={`${styles.statusBadge} ${author.is_blocked ? styles.blocked : styles.active}`}>
+                                        <span style={{
+                                            padding: '4px 10px',
+                                            borderRadius: 'var(--radius-sm)',
+                                            fontSize: 12,
+                                            fontWeight: 600,
+                                            marginTop: 8,
+                                            display: 'inline-block',
+                                            color: author.is_blocked ? 'var(--error-main)' : 'var(--success-main)',
+                                            backgroundColor: author.is_blocked ? 'var(--error-bg)' : 'var(--success-bg)'
+                                        }}>
                                             {author.is_blocked ? 'Blocked' : 'Active'}
                                         </span>
                                     </div>
