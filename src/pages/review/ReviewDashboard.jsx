@@ -308,6 +308,21 @@ export default function ReviewDashboard() {
 
         if (updateError) throw updateError;
 
+        // Create Notification directly to bypass trigger issues
+        if (chapter.book_id) {
+          const { data: bookData } = await supabase.from('books').select('author_id, title').eq('id', chapter.book_id).single();
+          if (bookData?.author_id) {
+            await supabase.from('notifications').insert({
+              user_id: bookData.author_id,
+              title: 'Chapter Approved 🎉',
+              body: `Your chapter has been approved via Magic Bulk Approval.`,
+              type: 'chapter_approved',
+              chapter_id: chapter.id,
+              book_id: chapter.book_id
+            });
+          }
+        }
+
         // 3. Update Local State
         setReviewHistoryMap(prev => ({
           ...prev,
@@ -395,6 +410,26 @@ export default function ReviewDashboard() {
         .eq('id', historyRowId);
 
       if (histError) throw histError;
+
+      // Create Notification directly to bypass trigger issues
+      if (viewingReportChapter?.book_id) {
+        const { data: bookData } = await supabase.from('books').select('author_id, title').eq('id', viewingReportChapter.book_id).single();
+        if (bookData?.author_id) {
+          const title = decision === 'approved' ? 'Chapter Approved 🎉' : 'Chapter Rejected';
+          const body = decision === 'approved'
+            ? `Your chapter has been approved.`
+            : `Your chapter was rejected.${comment?.trim() ? ` Reason: ${comment.trim()}` : ' Please review the automated feedback.'}`;
+            
+          await supabase.from('notifications').insert({
+            user_id: bookData.author_id,
+            title: title,
+            body: body,
+            type: decision === 'approved' ? 'chapter_approved' : 'chapter_rejected',
+            chapter_id: chapterId,
+            book_id: viewingReportChapter.book_id
+          });
+        }
+      }
 
       // Update local chapter state
       setChapters(prev => prev.map(c =>

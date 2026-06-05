@@ -1,8 +1,9 @@
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Video, Settings, LogOut, Bell, Search, Users, BookOpen, Library } from 'lucide-react';
+import { LayoutDashboard, Users, User, BookOpen, Layers, CheckSquare, Shield, CreditCard, Wallet, HelpCircle, BarChart3, Settings, LogOut, Bell, Search } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import styles from './AdminLayout.module.css';
 import { useState, useEffect, useRef } from 'react';
+import logo from '../pages/2-removebg-preview.png';
 
 export default function AdminLayout() {
   const navigate = useNavigate();
@@ -160,85 +161,43 @@ export default function AdminLayout() {
     <div className={styles.layout}>
       {/* Sidebar */}
       <aside className={styles.sidebar}>
-        <div style={{ margin: 'calc(-1 * var(--sp-6)) calc(-1 * var(--sp-4)) var(--sp-4) calc(-1 * var(--sp-4))', borderBottom: '1px solid var(--border)' }}>
-          <img src="/src/assets/logo.svg" alt="Staffari Logo" style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'cover' }} />
+        <div className={styles.brandSection}>
+          <img src={logo} alt="Shelfie Logo" style={{ height: '80px', marginBottom: '16px', objectFit: 'contain' }} />
         </div>
 
-        <nav>
-          <div className={styles.navSection}>MAIN</div>
-          <NavItem
-            icon={<LayoutDashboard size={20} />}
-            label="Dashboard"
-            active={location.pathname === '/dashboard'}
-            onClick={() => navigate('/dashboard')}
-          />
-          
-          <div className={styles.navSection}>CONTENT</div>
-          <NavItem
-            icon={<Video size={20} />}
-            label="Videos"
-            active={location.pathname === '/dashboard/videos'}
-            onClick={() => navigate('/dashboard/videos')}
-          />
-          <NavItem
-            icon={<BookOpen size={20} />}
-            label="Books Review"
-            active={location.pathname === '/dashboard/books-review'}
-            onClick={() => navigate('/dashboard/books-review')}
-          />
-          <NavItem
-            icon={<Library size={20} />}
-            label="View All Books"
-            active={location.pathname === '/dashboard/all-books'}
-            onClick={() => navigate('/dashboard/all-books')}
-          />
-          <NavItem
-            icon={<Users size={20} />}
-            label="Authors"
-            active={location.pathname === '/dashboard/authors'}
-            onClick={() => navigate('/dashboard/authors')}
-          />
-          <NavItem
-            icon={<Users size={20} />}
-            label="Readers"
-            active={location.pathname === '/dashboard/readers'}
-            onClick={() => navigate('/dashboard/readers')}
-          />
-          <NavItem
-            icon={<Settings size={20} />}
-            label="Settings"
-            active={location.pathname === '/dashboard/settings'}
-            onClick={() => navigate('/dashboard/settings')}
-          />
+        <nav className={styles.navMenu}>
+          <NavItem icon={<LayoutDashboard size={18} />} label="Overview" active={location.pathname === '/dashboard'} onClick={() => navigate('/dashboard')} />
+          <NavItem icon={<Users size={18} />} label="Users" active={location.pathname === '/dashboard/readers'} onClick={() => navigate('/dashboard/readers')} />
+          <NavItem icon={<User size={18} />} label="Authors" active={location.pathname === '/dashboard/authors'} onClick={() => navigate('/dashboard/authors')} />
+          <NavItem icon={<BookOpen size={18} />} label="Books" active={location.pathname === '/dashboard/all-books'} onClick={() => navigate('/dashboard/all-books')} />
+          <NavItem icon={<Layers size={18} />} label="Chapters" active={location.pathname === '/dashboard/videos'} onClick={() => navigate('/dashboard/videos')} />
+          <NavItem icon={<CheckSquare size={18} />} label="Review Queue" active={location.pathname === '/dashboard/books-review'} onClick={() => navigate('/dashboard/books-review')} />
+          <NavItem icon={<Shield size={18} />} label="Moderation" active={location.pathname === '/dashboard/moderation'} onClick={() => navigate('/dashboard/moderation')} />
+          <NavItem icon={<CreditCard size={18} />} label="Transactions" active={location.pathname === '/dashboard/transactions'} onClick={() => navigate('/dashboard/transactions')} />
+          <NavItem icon={<Wallet size={18} />} label="Wallets" active={location.pathname === '/dashboard/wallets'} onClick={() => navigate('/dashboard/wallets')} />
+          <NavItem icon={<HelpCircle size={18} />} label="Support" active={location.pathname === '/dashboard/support'} onClick={() => navigate('/dashboard/support')} />
+          <NavItem icon={<BarChart3 size={18} />} label="Analytics" active={location.pathname === '/dashboard/analytics'} onClick={() => navigate('/dashboard/analytics')} />
+          <NavItem icon={<Settings size={18} />} label="Settings" active={location.pathname === '/dashboard/settings'} onClick={() => navigate('/dashboard/settings')} />
         </nav>
 
-        <div style={{ marginTop: 'auto' }}>
-          <div className={styles.navDivider} />
-          <NavItem
-            icon={<LogOut size={20} />}
-            label="Logout"
+        <div className={styles.sidebarFooter}>
+          <div 
+            className={styles.navItem} 
             onClick={handleLogout}
-          />
+            style={{ color: 'var(--text-muted)', cursor: 'pointer' }}
+          >
+            <LogOut size={18} />
+            <span>Logout</span>
+          </div>
         </div>
       </aside>
 
       {/* Main Area */}
       <div className={styles.main}>
         <header className={styles.topbar}>
-          <h1 className={styles.pageTitle}>
-            {location.pathname === '/dashboard' ? 'Overview'
-              : location.pathname === '/dashboard/videos' ? 'Videos'
-              : location.pathname === '/dashboard/books-review' ? 'Books Review'
-              : location.pathname === '/dashboard/all-books' ? 'View All Books'
-              : location.pathname === '/dashboard/authors' ? 'Authors'
-              : location.pathname === '/dashboard/readers' ? 'Readers'
-              : location.pathname === '/dashboard/settings' ? 'Settings'
-              : 'Admin Portal'}
-          </h1>
-          <div className={styles.profileSection}>
-
+          <div className={styles.topbarLeft}>
             {/* --- Search Bar --- */}
-            <div ref={searchRef} style={{ position: 'relative' }}>
+            <div ref={searchRef} style={{ position: 'relative', flex: 1, maxWidth: '600px' }}>
               <div className={styles.searchBar}>
                 <Search size={16} />
                 <input
@@ -246,12 +205,8 @@ export default function AdminLayout() {
                   onChange={e => setSearchQuery(e.target.value)}
                   onFocus={() => searchResults.length > 0 && setShowSearchDrop(true)}
                   onKeyDown={handleSearchKeyDown}
-                  placeholder="Search authors, books…"
-                  style={{
-                    border: 'none', outline: 'none', background: 'transparent',
-                    fontSize: 13, color: 'var(--text-main)', width: '160px',
-                    fontFamily: 'inherit',
-                  }}
+                  placeholder="Search operational database..."
+                  className={styles.searchInput}
                 />
               </div>
               {showSearchDrop && (
@@ -293,92 +248,18 @@ export default function AdminLayout() {
                 </div>
               )}
             </div>
+          </div>
 
-            {/* --- Notification Bell --- */}
-            <div ref={notifRef} style={{ position: 'relative' }}>
-              <div
-                className={styles.iconBtn}
-                onClick={() => { setShowNotifs(v => !v); if (!showNotifs) fetchNotifications(); }}
-                style={{ position: 'relative' }}
-              >
-                <Bell size={20} />
-                {unreadCount > 0 && (
-                  <span style={{
-                    position: 'absolute', top: 4, right: 4,
-                    width: 16, height: 16, borderRadius: '50%',
-                    background: 'var(--error)', color: 'white',
-                    fontSize: 10, fontWeight: 700,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    border: '2px solid var(--bg-topbar)',
-                  }}>{unreadCount > 9 ? '9+' : unreadCount}</span>
-                )}
-              </div>
-
-              {showNotifs && (
-                <div style={{
-                  position: 'absolute', top: '110%', right: 0, width: 340,
-                  background: 'var(--bg-card)', border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-md)',
-                  zIndex: 200, overflow: 'hidden',
-                }}>
-                  {/* Header */}
-                  <div style={{
-                    padding: '12px 16px', display: 'flex', justifyContent: 'space-between',
-                    alignItems: 'center', borderBottom: '1px solid var(--border)',
-                  }}>
-                    <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-main)' }}>
-                      Notifications {unreadCount > 0 && <span style={{ color: 'var(--primary)', fontSize: 12 }}>({unreadCount} new)</span>}
-                    </span>
-                    {unreadCount > 0 && (
-                      <button
-                        onClick={markAllRead}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: 'var(--primary)', fontWeight: 600 }}
-                      >
-                        Mark all read
-                      </button>
-                    )}
-                  </div>
-
-                  {/* List */}
-                  <div style={{ maxHeight: 380, overflowY: 'auto' }}>
-                    {notifications.length === 0 ? (
-                      <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-                        No notifications yet
-                      </div>
-                    ) : notifications.map((n, i) => (
-                      <div key={n.id || i} style={{
-                        padding: '12px 16px',
-                        borderBottom: i < notifications.length - 1 ? '1px solid var(--border)' : 'none',
-                        background: n.is_read ? 'transparent' : 'var(--primary-light)',
-                        display: 'flex', gap: 12, alignItems: 'flex-start',
-                      }}>
-                        <div style={{
-                          width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
-                          background: n.type?.includes('reject') ? 'var(--error-bg)' : 'var(--success-bg)',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: 16,
-                        }}>
-                          {n.type?.includes('reject') ? '❌' : n.type?.includes('publish') ? '🚀' : '✅'}
-                        </div>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-main)', marginBottom: 2 }}>{n.title}</div>
-                          <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.4 }}>{n.body}</div>
-                          <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 4 }}>{formatNotifTime(n.created_at)}</div>
-                        </div>
-                        {!n.is_read && (
-                          <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--primary)', flexShrink: 0, marginTop: 4 }} />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+          <div className={styles.topbarRight}>
+            <div className={styles.iconBtn} onClick={() => { setShowNotifs(v => !v); if (!showNotifs) fetchNotifications(); }}>
+              <Bell size={18} />
+              {unreadCount > 0 && <span className={styles.badge}>{unreadCount > 9 ? '9+' : unreadCount}</span>}
             </div>
-
-            {/* User Pill */}
-            <div className={styles.userPill}>
-              <div className={styles.avatar}>{getInitials(adminName)}</div>
-              <div className={styles.userName}>{adminName}</div>
+            <div className={styles.iconBtn}>
+              <HelpCircle size={18} />
+            </div>
+            <div className={styles.topAvatar}>
+              {getInitials(adminName)}
             </div>
           </div>
         </header>

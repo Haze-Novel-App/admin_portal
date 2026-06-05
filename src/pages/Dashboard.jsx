@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
-import { Users, BookOpen, Video, ArrowUpRight, TrendingUp, Clock } from 'lucide-react';
+import { Users, BookOpen, CreditCard, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 
 export default function Dashboard() {
-  const [stats, setStats] = useState({ readers: 0, authors: 0, videos: 0, books: 0, readTimeHours: 0 });
-  const [weeklyStats, setWeeklyStats] = useState({ newReaders: 0, newAuthors: 0, newBooks: 0 });
+  const [stats, setStats] = useState({ users: 0, books: 0, revenue: 0 });
+  const [weeklyStats, setWeeklyStats] = useState({ newUsers: 0, newBooks: 0, newRevenue: 0 });
   const [chartData, setChartData] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -57,11 +57,9 @@ export default function Dashboard() {
       }
 
       setStats({
-        readers: readerCount || 0,
-        authors: authorCount || 0,
-        videos: videoCount || 0,
+        users: (readerCount || 0) + (authorCount || 0),
         books: bookCount || 0,
-        readTimeHours: Math.round(totalReadMinutes / 60),
+        revenue: 24500, // Mock revenue data for the UI
       });
 
       // 3. WEEKLY CHANGES (profiles created in last 7 days for the Stat Cards)
@@ -83,9 +81,9 @@ export default function Dashboard() {
         .gte('submitted_at', sevenDaysAgo.toISOString());
 
       setWeeklyStats({
-        newReaders: weekReaders,
-        newAuthors: weekAuthors,
+        newUsers: weekReaders + weekAuthors,
         newBooks: newBooksCount || 0,
+        newRevenue: 1250, // Mock weekly revenue
       });
 
       // 4. CHART DATA based on selected time range
@@ -170,38 +168,39 @@ export default function Dashboard() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)', maxWidth: 1200 }}>
+      {/* Header */}
+      <div>
+        <h1 style={{ fontSize: 32, fontWeight: 400, color: 'var(--text-main)', margin: '0 0 var(--sp-2) 0', letterSpacing: '-0.01em', fontFamily: 'var(--font-serif)' }}>
+          Good morning, Admin.
+        </h1>
+        <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>
+          Here's what's happening on Shelfie today.
+        </p>
+      </div>
+
       {/* Top Cards Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--sp-5)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--sp-5)' }}>
         <StatCard
-          title="Total Readers"
-          value={loading ? '...' : stats.readers}
-          icon={<BookOpen size={24} />}
-          percent={loading ? '' : formatWeekly(weeklyStats.newReaders)}
-        />
-        <StatCard
-          title="Total Authors"
-          value={loading ? '...' : stats.authors}
+          title="Total Users"
+          value={loading ? '...' : stats.users}
           icon={<Users size={24} />}
-          percent={loading ? '' : formatWeekly(weeklyStats.newAuthors)}
-        />
-        <StatCard
-          title="Active Videos"
-          value={loading ? '...' : stats.videos}
-          icon={<Video size={24} />}
-          percent={loading ? '' : 'Live'}
+          percent={loading ? '' : formatWeekly(weeklyStats.newUsers)}
+          trend="up"
         />
         <StatCard
           title="Total Books"
           value={loading ? '...' : stats.books}
           icon={<BookOpen size={24} />}
           percent={loading ? '' : formatWeekly(weeklyStats.newBooks)}
+          trend="up"
         />
         <StatCard
-          title="Reading Time"
-          value={loading ? '...' : `${stats.readTimeHours}h`}
-          icon={<Clock size={24} />}
-          percent="All users"
+          title="Total Revenue"
+          value={loading ? '...' : `$${stats.revenue.toLocaleString()}`}
+          icon={<CreditCard size={24} />}
+          percent={loading ? '' : `+$${weeklyStats.newRevenue} this week`}
+          trend="up"
         />
       </div>
 
@@ -226,7 +225,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: 1, minHeight: 0 }}>
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData}>
                 <defs>
@@ -251,7 +250,7 @@ export default function Dashboard() {
           <div style={{ marginBottom: 20 }}>
             <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-main)' }}>User Distribution</h3>
           </div>
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: 1, minHeight: 0 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
@@ -269,43 +268,48 @@ export default function Dashboard() {
   );
 }
 
-function StatCard({ title, value, icon, percent, color = 'default' }) {
-  const isPositive = typeof percent === 'string' && percent.startsWith('+');
-  const isLive = percent === 'Live';
+function StatCard({ title, value, icon, percent, trend = 'neutral' }) {
+  const isPositive = trend === 'up' || (typeof percent === 'string' && percent.startsWith('+'));
+  const isNegative = trend === 'down' || (typeof percent === 'string' && percent.startsWith('-'));
 
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', padding: 'var(--sp-6)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{
-          fontSize: 11, fontWeight: 600, textTransform: 'uppercase',
-          letterSpacing: '0.07em', color: 'var(--text-faint)'
+          fontSize: 14, fontWeight: 600, color: 'var(--text-muted)'
         }}>
           {title}
         </div>
         <div style={{
-          width: 36, height: 36, borderRadius: 'var(--radius-md)',
-          background: 'var(--primary-light)',
+          width: 40, height: 40, borderRadius: 'var(--radius-full)',
+          background: 'var(--bg-main)', border: '1px solid var(--border)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: 'var(--primary)'
+          color: 'var(--text-main)'
         }}>
           {icon}
         </div>
       </div>
 
-      <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+      <div style={{ fontSize: 32, fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1, fontFamily: 'var(--font-serif)', color: 'var(--text-main)' }}>
         {value}
       </div>
 
       {percent && (
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 4,
-          padding: '3px 8px', borderRadius: 'var(--radius-full)',
-          fontSize: 12, fontWeight: 600,
-          background: isLive ? 'var(--success-bg)' : isPositive ? 'var(--primary-light)' : 'var(--bg-main)',
-          color: isLive ? 'var(--success)' : isPositive ? 'var(--primary)' : 'var(--text-muted)',
-          width: 'fit-content'
-        }}>
-          {!isLive && <TrendingUp size={11} />} {percent}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 4,
+            padding: '4px 8px', borderRadius: 'var(--radius-full)',
+            fontSize: 12, fontWeight: 600,
+            background: isPositive ? 'rgba(34, 197, 94, 0.1)' : isNegative ? 'rgba(239, 68, 68, 0.1)' : 'var(--bg-main)',
+            color: isPositive ? '#16a34a' : isNegative ? '#dc2626' : 'var(--text-muted)',
+          }}>
+            {isPositive && <TrendingUp size={12} />}
+            {isNegative && <TrendingDown size={12} />}
+            {percent.split(' ')[0]}
+          </div>
+          <span style={{ fontSize: 13, color: 'var(--text-faint)' }}>
+            {percent.split(' ').slice(1).join(' ')}
+          </span>
         </div>
       )}
     </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
-import { ArrowLeft, BookOpen, Users, FileText, Check, AlertCircle, Bot, Eye } from 'lucide-react';
+import { ArrowLeft, BookOpen, Users, User, FileText, Check, AlertCircle, Bot, Eye } from 'lucide-react';
 import styles from '../assets/styles/ReviewDashboard.module.css'; // Reusing some of the dashboard styles
 
 export default function BookDetails() {

@@ -6,10 +6,9 @@
 
 /* ── SIDEBAR ── */
 .sidebar {
-  width: 240px;
-  min-width: 240px;
+  width: 250px;
+  min-width: 250px;
   background: var(--bg-sidebar);
-  padding: var(--sp-6) var(--sp-4);
   display: flex;
   flex-direction: column;
   position: sticky;
@@ -19,83 +18,99 @@
   border-right: 1px solid var(--border);
 }
 
-.logo {
-  font-size: 17px;
-  font-weight: 700;
+.brandSection {
+  padding: var(--sp-6) var(--sp-6) var(--sp-8) var(--sp-6);
+  border-bottom: 1px solid var(--border);
+}
+
+.brandName {
+  font-size: 28px;
+  font-weight: 500;
   color: var(--text-main);
-  margin-bottom: var(--sp-10);
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--sp-1);
 }
 
-.logoIcon {
-  color: var(--primary);
-  font-size: 20px;
-  line-height: 1;
-}
-
-.navSection {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.brandSub {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-muted);
-  opacity: 0.7;
-  padding: 0 var(--sp-3);
-  margin-bottom: var(--sp-2);
-  margin-top: var(--sp-5);
+}
+
+.navMenu {
+  padding: var(--sp-4) 0;
+  flex: 1;
 }
 
 .navItem {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: 10px var(--sp-3);
-  margin-bottom: var(--sp-1);
-  border-radius: var(--radius-md);
+  padding: 12px var(--sp-6);
   color: var(--text-muted);
   cursor: pointer;
   transition: all var(--transition);
   font-weight: 500;
   font-size: 14px;
-  min-height: 44px;
 }
 
 .navItem:hover {
-  background: var(--bg-main);
-  color: var(--text-main);
+  background: var(--primary-highlight);
+  color: var(--primary);
 }
 
 .active {
   background: var(--primary-light);
   color: var(--primary);
   position: relative;
+  font-weight: 600;
 }
 
 .active::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 20%;
-  height: 60%;
-  width: 2px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
   background: var(--primary);
-  border-radius: 0 2px 2px 0;
 }
 
-.active:hover {
-  background: var(--primary-light);
-  color: var(--primary);
+.sidebarFooter {
+  padding: var(--sp-6);
+  border-top: 1px solid var(--border);
+  background: var(--bg-sidebar);
 }
 
-.navDivider {
-  height: 1px;
-  background: var(--border);
-  margin: var(--sp-4) 0;
+.adminProfile {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
 }
+
+.adminAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.adminDetails {
+  display: flex;
+  flex-direction: column;
+}
+
+.adminRole {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.adminLevel {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
 
 /* ── MAIN AREA ── */
 .main {
@@ -108,7 +123,7 @@
 
 /* ── TOPBAR ── */
 .topbar {
-  height: 60px;
+  height: 64px;
   padding: 0 var(--sp-8);
   display: flex;
   align-items: center;
@@ -122,104 +137,101 @@
   z-index: 10;
 }
 
-.pageTitle {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-muted);
-  letter-spacing: -0.01em;
-}
-
-.profileSection {
+.topbarLeft {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+}
+
+.topbarRight {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
 }
 
 .searchBar {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  background: var(--bg-card);
-  padding: 6px var(--sp-3);
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border);
-  width: 240px;
+  background: var(--primary-light);
+  padding: 8px var(--sp-4);
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
-  font-size: 13px;
-  transition: border-color var(--transition), box-shadow var(--transition);
+  font-size: 14px;
+  transition: all var(--transition);
   cursor: text;
-  flex-shrink: 0;
+  width: 100%;
 }
 
 .searchBar:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-highlight);
+  background: var(--bg-card);
+  box-shadow: 0 0 0 2px var(--primary-highlight);
 }
 
-.searchBar:hover {
-  border-color: var(--border-strong);
+.searchInput {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--text-main);
+  width: 100%;
+  font-family: inherit;
+}
+
+.searchInput::placeholder {
+  color: var(--text-muted);
 }
 
 .iconBtn {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
+  border-radius: var(--radius-full);
+  color: var(--text-main);
   cursor: pointer;
   transition: all var(--transition);
+  position: relative;
 }
 
 .iconBtn:hover {
-  background: var(--primary-light);
-  color: var(--primary);
-  border-color: var(--primary);
+  background: var(--primary-highlight);
 }
 
-.userPill {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-1) var(--sp-2);
-  border-radius: var(--radius-full);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  transition: all var(--transition);
-}
-
-.userPill:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-}
-
-.avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-full);
-  background: var(--primary);
+.badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  background: var(--text-main);
+  color: var(--bg-card);
+  border-radius: 50%;
+  font-size: 9px;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-size: 12px;
-  font-weight: 700;
 }
 
-.userName {
+.topAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--text-main);
+  color: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-main);
-  padding-right: var(--sp-1);
 }
+
 
 /* ── CONTENT AREA ── */
 .content {
   flex: 1;
-  padding: var(--sp-8);
+  padding: var(--sp-10) var(--sp-8);
   overflow-y: auto;
 }

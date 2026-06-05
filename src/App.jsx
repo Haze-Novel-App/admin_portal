@@ -58,6 +58,7 @@ import ReadersPage from './pages/ReadersPage';
 import ResetPassword from './pages/ResetPassword';
 import ViewAllBooks from './pages/ViewAllBooks';
 import BookDetails from './pages/BookDetails';
+import ComingSoon from './pages/ComingSoon';
 
 function App() {
   const [session, setSession] = useState(null);
@@ -103,6 +104,11 @@ function App() {
           <Route path="all-books/:bookId" element={<BookDetails />} />
           <Route path="authors" element={<AuthorsPage />} />
           <Route path="readers" element={<ReadersPage />} />
+          <Route path="moderation" element={<ComingSoon title="Moderation" />} />
+          <Route path="transactions" element={<ComingSoon title="Transactions" />} />
+          <Route path="wallets" element={<ComingSoon title="Wallets" />} />
+          <Route path="support" element={<ComingSoon title="Support" />} />
+          <Route path="analytics" element={<ComingSoon title="Analytics" />} />
           <Route path="settings" element={<Settings />} />
         </Route>
 

@@ -1,86 +1,216 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--sp-6);
+  max-width: 1200px;
 }
 
-.header {
+/* ── HEADER ── */
+.headerRow {
   display: flex;
   justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: var(--sp-2);
+}
+
+.pageTitle {
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--text-main);
+  margin: 0 0 var(--sp-2) 0;
+  letter-spacing: -0.01em;
+}
+
+.pageSubtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.headerActions {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+.btnPrimary {
+  background: var(--primary);
+  color: var(--text-inverse);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+
+.btnPrimary:hover {
+  background: var(--primary-hover);
+}
+
+.btnOutline {
+  background: transparent;
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+
+.btnOutline:hover {
+  border-color: var(--text-main);
+}
+
+
+/* ── TABS ── */
+.tabsContainer {
+  display: flex;
+  gap: var(--sp-8);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+
+.tab {
+  padding: var(--sp-2) 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  position: relative;
+  display: flex;
   align-items: center;
+  gap: var(--sp-2);
+}
+
+.activeTab {
+  color: var(--text-main);
+}
+
+.activeTab::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--text-main);
+}
+
+.tabBadge {
+  background: var(--text-main);
+  color: var(--bg-card);
+  font-size: 10px;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+
+/* ── FILTERS ── */
+.filterRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
   background: var(--bg-card);
-  padding: 16px 20px;
-  border-radius: var(--radius-lg);
+  padding: var(--sp-4) var(--sp-5);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-sm);
 }
 
 .searchBox {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: var(--bg-main);
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border);
-  width: 300px;
-  transition: border-color 0.2s;
-}
-
-.searchBox:focus-within {
-  border-color: var(--primary);
-}
-
-.searchIcon {
-  color: var(--text-muted);
+  gap: var(--sp-2);
+  flex: 1;
+  color: var(--text-faint);
 }
 
 .searchInput {
   border: none;
-  background: transparent;
   outline: none;
+  background: transparent;
   font-size: 14px;
   color: var(--text-main);
   width: 100%;
 }
 
-.stats {
-  font-size: 14px;
-  color: var(--text-muted);
+.searchInput::placeholder {
+  color: var(--text-faint);
 }
 
-.stats strong {
-  color: var(--primary);
-  font-size: 16px;
+.filterDropdown {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.tableContainer {
-  background: var(--bg-card);
-  border-radius: var(--radius-lg);
+.filterLabel {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-faint);
+  letter-spacing: 0.05em;
+}
+
+.filterSelect {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.filterBtn {
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-main);
+  margin-left: auto;
+}
+
+
+/* ── TABLE ── */
+.tableWrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  text-align: left;
 }
 
 .table th {
-  background: var(--bg-main);
-  padding: 14px 20px;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
+  text-align: left;
+  padding: var(--sp-4) var(--sp-5);
+  font-size: 11px;
+  font-weight: 600;
   color: var(--text-muted);
+  text-transform: uppercase;
   letter-spacing: 0.05em;
   border-bottom: 1px solid var(--border);
+  background: var(--bg-main);
 }
 
 .table td {
-  padding: 16px 20px;
+  padding: var(--sp-4) var(--sp-5);
+  font-size: 13px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
@@ -89,131 +219,191 @@
   border-bottom: none;
 }
 
-.table tr:hover {
-  background: rgba(0,0,0,0.01);
+.emptyState {
+  text-align: center;
+  padding: var(--sp-10) !important;
+  color: var(--text-muted);
 }
 
-.bannedRow {
-  opacity: 0.7;
-  background: #FFF5F5 !important;
-}
-
+/* User Cell */
 .userCell {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 
 .avatar {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: var(--primary-light);
-  color: var(--primary);
+  background: var(--text-main);
+  color: var(--bg-card);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  font-size: 14px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .userName {
   font-weight: 600;
   color: var(--text-main);
-  font-size: 14px;
+  margin-bottom: 2px;
 }
 
-.userId {
+.userHandle {
   font-size: 12px;
   color: var(--text-faint);
-  margin-top: 2px;
+  font-style: italic;
 }
 
-.contactCell, .dateCell {
+/* Role Tags */
+.roleTag {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.05em;
+}
+
+.roleAuthor {
+  background: var(--text-main);
+  color: var(--bg-card);
+}
+
+.roleReader {
+  background: var(--bg-main);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+/* Status Cell */
+.statusVerified {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--sp-1);
+  color: var(--text-main);
+  font-weight: 500;
+}
+
+.statusStandard {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
   color: var(--text-muted);
 }
 
-.tokenCell {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
+/* Wallet Cell */
+.walletCell {
   color: var(--text-main);
 }
 
-.tokenIcon {
-  color: var(--warning);
-}
-
-.badge {
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.badgeActive {
-  background: var(--success-bg);
-  color: var(--success);
-}
-
-.badgeBanned {
-  background: var(--error-bg);
-  color: var(--error);
-}
-
-.actionsCell {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.actionBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 12px;
+.currency {
+  font-size: 10px;
   font-weight: 600;
-  border: 1px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.2s;
-  margin-left: 8px;
+  color: var(--text-faint);
+  margin-left: 2px;
 }
 
-.btnBan {
-  color: var(--warning);
-  border-color: var(--warning-bg);
-}
-.btnBan:hover {
-  background: var(--warning-bg);
-}
-
-.btnRestore {
-  color: var(--success);
-  border-color: var(--success-bg);
-}
-.btnRestore:hover {
-  background: var(--success-bg);
-}
-
-.btnDelete {
-  color: var(--error);
-  border-color: var(--error-bg);
-}
-.btnDelete:hover {
-  background: var(--error-bg);
-}
-
-.emptyState {
-  text-align: center;
-  padding: 40px !important;
+/* Compliance Cell */
+.compliancePaid, .complianceUnpaid {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
   color: var(--text-muted);
-  font-size: 14px;
+}
+
+.complianceUnpaid {
+  color: var(--error);
+}
+
+.dotPaid {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-main);
+}
+
+.dotUnpaid {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--error);
+}
+
+/* Activity */
+.activityCell {
+  color: var(--text-muted);
+}
+
+/* Actions */
+.actionButtons {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.iconAction {
+  background: none;
+  border: none;
+  color: var(--text-main);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconAction:hover {
+  background: var(--primary-light);
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--bg-main);
+  border-top: 1px solid var(--border);
+}
+
+.pageInfo {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pageControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pageBtn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pageBtn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-main);
+}
+
+.pageActive {
+  background: var(--text-main);
+  color: var(--bg-card);
+  border-color: var(--text-main);
+}
+
+.pageActive:hover {
+  color: var(--bg-card);
 }
