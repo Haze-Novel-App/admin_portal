@@ -407,3 +407,88 @@
 .pageActive:hover {
   color: var(--bg-card);
 }
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: #1a1a2e;
+  border: 1px solid #2a2a4a;
+  border-radius: 12px;
+  padding: 28px;
+  width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #fff;
+}
+
+.modal h3 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.modal p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #ccc;
+}
+
+.modal label {
+  font-size: 0.8rem;
+  color: #aaa;
+  margin-bottom: -6px;
+}
+
+.modal input {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #0f0f1a;
+  color: #fff;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.modal input:focus {
+  border-color: #6c5ce7;
+}
+
+.modalActions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.modalActions button {
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.modalActions button:first-child {
+  background: transparent;
+  border: 1px solid #444;
+  color: #aaa;
+}
+
+.modalActions button:last-child {
+  background: #6c5ce7;
+  border: none;
+  color: #fff;
+}
+
+.modalActions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

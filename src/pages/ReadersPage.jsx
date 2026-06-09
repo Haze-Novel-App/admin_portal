@@ -1,21 +1,53 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
-import { Search, ChevronDown, Filter, Eye, Copy, CheckCircle, User as UserIcon } from 'lucide-react';
+import { Search, ChevronDown, Filter, Eye, Copy, CheckCircle, User as UserIcon, Gift } from 'lucide-react';
 import styles from './ReadersPage.module.css';
 
 export default function ReadersPage() {
-  const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState('All Readers');
+
+  const [giftModal, setGiftModal] = useState(null); // holds the selected user object
+  const [giftAmount, setGiftAmount] = useState('');
+  const [giftReason, setGiftReason] = useState('');
+  const [gifting, setGifting] = useState(false);
 
   const tabs = ['All Readers', 'Pending Verification', 'Suspended'];
 
   useEffect(() => {
     fetchUsers();
   }, []);
+
+  const handleGiftTokens = async () => {
+    if (!giftAmount || isNaN(giftAmount) || Number(giftAmount) <= 0) {
+      alert('Please enter a valid token amount.');
+      return;
+    }
+    setGifting(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+
+      const { error } = await supabase.rpc('gift_tokens_to_reader', {
+        p_reader_id: giftModal.id,
+        p_admin_id: user.id,
+        p_amount: Number(giftAmount),
+        p_reason: giftReason || null,
+      });
+
+      if (error) throw error;
+      alert(`${giftAmount} SLF tokens gifted to ${giftModal.full_name || giftModal.username}!`);
+      setGiftModal(null);
+      setGiftAmount('');
+      setGiftReason('');
+      fetchUsers();
+    } catch (err) {
+      alert('Failed to gift tokens: ' + err.message);
+    } finally {
+      setGifting(false);
+    }
+  };
 
   async function fetchUsers() {
     try {
@@ -199,6 +231,13 @@ export default function ReadersPage() {
                       >
                         <Copy size={16} />
                       </button>
+                      <button
+                        className={styles.iconAction}
+                        title="Gift Tokens"
+                        onClick={() => setGiftModal(user)}
+                      >
+                        <Gift size={16} />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -220,6 +259,40 @@ export default function ReadersPage() {
           </div>
         </div>
       </div>
+
+      {giftModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <h3>Gift Tokens</h3>
+            <p>Gifting to: <strong>{giftModal.full_name || giftModal.username || giftModal.email}</strong></p>
+            <p>Current Balance: <strong>{(giftModal.wallet_balance || giftModal.tokens || 0).toLocaleString()} SLF</strong></p>
+
+            <label>Amount (SLF)</label>
+            <input
+              type="number"
+              min="1"
+              placeholder="e.g. 100"
+              value={giftAmount}
+              onChange={(e) => setGiftAmount(e.target.value)}
+            />
+
+            <label>Reason (optional)</label>
+            <input
+              type="text"
+              placeholder="e.g. Loyalty reward, Referral bonus"
+              value={giftReason}
+              onChange={(e) => setGiftReason(e.target.value)}
+            />
+
+            <div className={styles.modalActions}>
+              <button onClick={() => setGiftModal(null)} disabled={gifting}>Cancel</button>
+              <button onClick={handleGiftTokens} disabled={gifting}>
+                {gifting ? 'Gifting...' : 'Confirm Gift'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
