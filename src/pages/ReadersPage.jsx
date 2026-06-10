@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
-import { Search, ChevronDown, Filter, Eye, Copy, CheckCircle, User as UserIcon } from 'lucide-react';
+import { Search, ChevronDown, Filter, Eye, Copy, CheckCircle, User as UserIcon, X, Pencil } from 'lucide-react';
 import styles from './ReadersPage.module.css';
 
 export default function ReadersPage() {
@@ -9,9 +9,8 @@ export default function ReadersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [activeTab, setActiveTab] = useState('All Readers');
-
-  const tabs = ['All Readers', 'Pending Verification', 'Suspended'];
+  const [editingUserId, setEditingUserId] = useState(null);
+  const [editingBalance, setEditingBalance] = useState('');
 
   useEffect(() => {
     fetchUsers();
@@ -20,13 +19,24 @@ export default function ReadersPage() {
   async function fetchUsers() {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const [{ data: profilesData, error: profilesError }, { data: walletsData, error: walletsError }] = await Promise.all([
+        supabase.from('profiles').select('*').order('created_at', { ascending: false }),
+        supabase.from('wallets').select('*')
+      ]);
 
-      if (error) throw error;
-      setUsers(data || []);
+      if (profilesError) throw profilesError;
+      
+      const walletsMap = {};
+      if (walletsData) {
+        walletsData.forEach(w => walletsMap[w.user_id] = w);
+      }
+
+      const mergedData = (profilesData || []).map(p => ({
+        ...p,
+        wallet_balance: walletsMap[p.id]?.balance || 0,
+        wallet_id: walletsMap[p.id]?.id || null
+      }));
+      setUsers(mergedData);
     } catch (err) {
       console.error('Error fetching users:', err);
     } finally {
@@ -41,6 +51,65 @@ export default function ReadersPage() {
       (r.email || '').toLowerCase().includes(search.toLowerCase())
     )
   );
+
+  const downloadCSV = () => {
+    if (filteredUsers.length === 0) {
+      alert("No data to export");
+      return;
+    }
+    const headers = ["ID", "Username", "Full Name", "Email", "Status", "Wallet Balance", "Compliance"];
+    const csvContent = [
+      headers.join(","),
+      ...filteredUsers.map(u => [
+        u.id,
+        `"${u.username || ''}"`,
+        `"${u.full_name || ''}"`,
+        `"${u.email || ''}"`,
+        u.is_verified || u.role === 'author' ? 'Verified' : 'Standard',
+        u.wallet_balance || u.tokens || 0,
+        u.role === 'author' || (u.wallet_balance || u.tokens || 0) > 0 ? 'Paid' : 'Unpaid'
+      ].join(","))
+    ].join("\\n");
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", "readers_report.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleUpdateTokens = async (userId, walletId) => {
+    try {
+      const balance = parseInt(editingBalance, 10);
+      if (isNaN(balance)) return;
+      
+      let newWalletId = walletId;
+      if (walletId) {
+        const { error } = await supabase
+          .from('wallets')
+          .update({ balance })
+          .eq('id', walletId);
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase
+          .from('wallets')
+          .insert({ user_id: userId, balance })
+          .select()
+          .single();
+        if (error) throw error;
+        newWalletId = data.id;
+      }
+      
+      setUsers(users.map(u => u.id === userId ? { ...u, wallet_balance: balance, wallet_id: newWalletId } : u));
+      setEditingUserId(null);
+    } catch (err) {
+      console.error(err);
+      alert('Failed to update tokens');
+    }
+  };
 
   return (
     <div className={styles.container}>
@@ -61,7 +130,7 @@ export default function ReadersPage() {
           </button>
           <button 
             className={styles.btnOutline}
-            onClick={() => alert("Preparing your CSV report... The download will begin shortly.")}
+            onClick={downloadCSV}
           >
             Export Report
           </button>
@@ -69,16 +138,9 @@ export default function ReadersPage() {
       </div>
 
       <div className={styles.tabsContainer}>
-        {tabs.map((tab) => (
-          <div 
-            key={tab} 
-            className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ''}`}
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab}
-            {tab === 'Pending Verification' && <span className={styles.tabBadge}>3</span>}
-          </div>
-        ))}
+        <div className={`${styles.tab} ${styles.activeTab}`}>
+          All Readers
+        </div>
       </div>
 
       <div className={styles.filterRow}>
@@ -101,9 +163,9 @@ export default function ReadersPage() {
         </div>
         
         <div className={styles.filterDropdown}>
-          <span className={styles.filterLabel}>VERIFICATION</span>
+          <span className={styles.filterLabel}>STATUS</span>
           <div className={styles.filterSelect}>
-            All Tiers <ChevronDown size={14} />
+            All Statuses <ChevronDown size={14} />
           </div>
         </div>
 
@@ -167,7 +229,38 @@ export default function ReadersPage() {
                   </td>
                   <td>
                     <div className={styles.walletCell}>
-                      <strong>{(user.wallet_balance || user.tokens || 0).toLocaleString()}</strong> <span className={styles.currency}>SLF</span>
+                      {editingUserId === user.id ? (
+                        <div className={styles.editTokenWrapper}>
+                          <input 
+                            type="number" 
+                            value={editingBalance} 
+                            onChange={(e) => setEditingBalance(e.target.value)}
+                            className={styles.tokenInput}
+                            style={{ width: '80px' }}
+                          />
+                          <button className={styles.iconAction} onClick={() => handleUpdateTokens(user.id, user.wallet_id)}>
+                            <CheckCircle size={16} style={{ color: 'var(--primary)' }} />
+                          </button>
+                          <button className={styles.iconAction} onClick={() => setEditingUserId(null)}>
+                            <X size={16} />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className={styles.tokenDisplay}>
+                          <strong>{(user.wallet_balance || 0).toLocaleString()}</strong> <span className={styles.currency}>SLF</span>
+                          <button 
+                            className={styles.iconAction} 
+                            style={{ marginLeft: '8px' }}
+                            onClick={() => {
+                              setEditingUserId(user.id);
+                              setEditingBalance(user.wallet_balance || 0);
+                            }}
+                            title="Edit Tokens"
+                          >
+                            <Pencil size={14} />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </td>
                   <td>
@@ -182,13 +275,6 @@ export default function ReadersPage() {
                   </td>
                   <td>
                     <div className={styles.actionButtons}>
-                      <button 
-                        className={styles.iconAction} 
-                        onClick={() => alert(`View Profile for ${user.username || user.full_name}\n(Details page coming soon)`)}
-                        title="View Profile"
-                      >
-                        <Eye size={16} />
-                      </button>
                       <button 
                         className={styles.iconAction}
                         onClick={() => {

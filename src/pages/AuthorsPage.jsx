@@ -8,7 +8,7 @@ import { supabase } from '../supabaseClient';
 import {
     Users, User, ArrowLeft, Shield, ShieldOff,
     BookOpen, FileText, Loader, Mail, Calendar, Trash2, UserMinus,
-    UserPlus, Eye, EyeOff, Phone, MapPin, X, Pencil, UploadCloud
+    UserPlus, Eye, EyeOff, Phone, MapPin, X, Pencil, Upload
 } from 'lucide-react';
 import styles from '../assets/styles/AuthorsPage.module.css';
 
@@ -650,7 +650,7 @@ export default function AuthorsPage() {
                                     Books ({authorBooks.length})
                                 </h3>
                                 <button className={styles.uploadBtn} onClick={openUploadModal}>
-                                    <UploadCloud size={16} /> Upload Book
+                                    <Upload size={16} /> Upload Book
                                 </button>
                             </div>
 
